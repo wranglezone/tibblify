@@ -4,9 +4,7 @@
 #include "collector.h"
 #include "tibblify.h"
 
-void collector_add_fields(struct collector* p_coll,
-                          r_obj* fields,
-                          bool rowmajor);
+void collector_add_fields(struct collector* p_coll, r_obj* fields);
 
 struct collector* create_parser(r_obj* spec);
 

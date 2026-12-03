@@ -11,11 +11,13 @@
 output which will contain the names of top-level elements of the input
 named list. If \code{NULL}, the default, no name column is created.}
 
-\item{.input_form}{(\code{character(1)}) The input form of data-frame-like lists.
-Can be one of:
+\item{.input_form}{(\code{character(1)}) How to interpret a list that is not a
+data frame (data frames are always treated as column-major, regardless of
+\code{.input_form}). Can be one of:
 \itemize{
-\item \code{"rowmajor"}: The default. The input is a named list of rows.
-\item \code{"colmajor"}: The input is a named list of columns.
+\item \code{"rowmajor"}: The default. List inputs are treated as a list of rows
+(objects).
+\item \code{"colmajor"}: List inputs are treated as a named list of columns.
 }}
 
 \item{.call}{(\code{environment}) The environment to use for error messages.}

@@ -4,17 +4,16 @@
 #' `tspec_row()` to specify how to convert an object to a one-row tibble. Use
 #' `tspec_object()` to specify how to convert an object to a list.
 #'
-#' @details In column-major format, all fields are required, regardless of the
-#'   `.required` argument.
-#'
 #' @param ... (`tib_collector` or `tspec`) Column specifications created by
 #'   `tib_*()` or `tspec_*()`. If the dots are named, the name will be used for
 #'   the resulting column. Otherwise, the name of the input will be used for the
 #'   column name.
-#' @param .input_form (`character(1)`) The input form of data-frame-like lists.
-#'   Can be one of:
-#'   * `"rowmajor"`: The default. The input is a named list of rows.
-#'   * `"colmajor"`: The input is a named list of columns.
+#' @param .input_form (`character(1)`) How to interpret a list that is not a
+#'   data frame (data frames are always treated as column-major, regardless of
+#'   `.input_form`). Can be one of:
+#'   * `"rowmajor"`: The default. List inputs are treated as a list of rows
+#'     (objects).
+#'   * `"colmajor"`: List inputs are treated as a named list of columns.
 #' @param .names_to (`character(1)` or `NULL`) The name of the column in the
 #'   output which will contain the names of top-level elements of the input
 #'   named list. If `NULL`, the default, no name column is created.

@@ -1,7 +1,7 @@
 #include "collector.h"
 #include "tibblify.h"
 #include "conditions.h"
-#include "utils.h"
+#include "helpers.h"
 #include "parse-spec.h"
 #include "add-value.h"
 #include "finalize.h"
@@ -23,13 +23,10 @@
  * All public entry points are declared in `collector.h`.
  */
 
-// for colmajor there is no need to allocate space as the data is used as is
+// Storage is always allocated. Col-major input replaces it with the input
+// column, but absent fields still need space for their defaults.
 #define ALLOC_SCALAR_COLLECTOR(RTYPE, BEGIN, COLL)             \
   v_collector->current_row = 0;                                \
-                                                               \
-  if (!v_collector->rowmajor) {                                \
-    return;                                                    \
-  }                                                            \
                                                                \
   r_obj* col = KEEP(r_alloc_vector(RTYPE, n_rows));            \
   r_list_poke(v_collector->shelter, 0, col);                   \
@@ -42,8 +39,7 @@
  * Allocate storage for a logical scalar collector.
  *
  * @param v_collector The collector to initialize.
- * @param n_rows      Number of rows to allocate for (ignored in col-major
- *                    mode).
+ * @param n_rows      Number of rows to allocate for.
  */
 void alloc_lgl_collector(struct collector* v_collector, r_ssize n_rows) {
   ALLOC_SCALAR_COLLECTOR(R_TYPE_logical, r_lgl_begin, lgl_coll);
@@ -53,8 +49,7 @@ void alloc_lgl_collector(struct collector* v_collector, r_ssize n_rows) {
  * Allocate storage for an integer scalar collector.
  *
  * @param v_collector The collector to initialize.
- * @param n_rows      Number of rows to allocate for (ignored in col-major
- *                    mode).
+ * @param n_rows      Number of rows to allocate for.
  */
 void alloc_int_collector(struct collector* v_collector, r_ssize n_rows) {
   ALLOC_SCALAR_COLLECTOR(R_TYPE_integer, r_int_begin, int_coll);
@@ -64,8 +59,7 @@ void alloc_int_collector(struct collector* v_collector, r_ssize n_rows) {
  * Allocate storage for a double scalar collector.
  *
  * @param v_collector The collector to initialize.
- * @param n_rows      Number of rows to allocate for (ignored in col-major
- *                    mode).
+ * @param n_rows      Number of rows to allocate for.
  */
 void alloc_dbl_collector(struct collector* v_collector, r_ssize n_rows) {
   ALLOC_SCALAR_COLLECTOR(R_TYPE_double, r_dbl_begin, dbl_coll);
@@ -75,10 +69,6 @@ void alloc_dbl_collector(struct collector* v_collector, r_ssize n_rows) {
 // a barrier. Therefore, `v_data` isn't assigned here.
 #define ALLOC_SCALAR_COLLECTOR_BARRIER(RTYPE)                  \
   v_collector->current_row = 0;                                \
-                                                               \
-  if (!v_collector->rowmajor) {                                \
-    return;                                                    \
-  }                                                            \
                                                                \
   r_obj* col = KEEP(r_alloc_vector(RTYPE, n_rows));            \
   r_list_poke(v_collector->shelter, 0, col);                   \
@@ -90,8 +80,7 @@ void alloc_dbl_collector(struct collector* v_collector, r_ssize n_rows) {
  * Allocate storage for a character scalar collector.
  *
  * @param v_collector The collector to initialize.
- * @param n_rows      Number of rows to allocate for (ignored in col-major
- *                    mode).
+ * @param n_rows      Number of rows to allocate for.
  */
 void alloc_chr_collector(struct collector* v_collector, r_ssize n_rows) {
   ALLOC_SCALAR_COLLECTOR_BARRIER(R_TYPE_character);
@@ -105,10 +94,10 @@ void alloc_chr_collector(struct collector* v_collector, r_ssize n_rows) {
  * vctrs.
  *
  * @param v_collector The collector to initialize.
- * @param n_rows      Number of rows to allocate for (ignored in col-major
- *                    mode).
+ * @param n_rows      Number of rows to allocate for.
  */
 void alloc_scalar_collector(struct collector* v_collector, r_ssize n_rows) {
+  v_collector->data_is_flat = false;
   ALLOC_SCALAR_COLLECTOR_BARRIER(R_TYPE_list);
 }
 
@@ -261,12 +250,20 @@ r_ssize get_collector_vec_rows(struct collector* v_collector,
     r_obj* cur_key = v_keys[key_index];
     path_replace_key(v_path, cur_key);
 
+    struct collector* v_coll_cur = &v_collectors[key_index];
     if (loc < 0) {
-      stop_required_colmajor(v_path->data);
+      // Absent optional fields are filled with their defaults when adding
+      // values. A data frame knows its size, so absent required fields are
+      // also handled then (an empty data frame has no rows to fill). For a
+      // list the size comes from the other fields, so fail early.
+      if (!r_is_data_frame(object_list) &&
+          v_coll_cur->add_default_absent == &add_stop_required) {
+        add_stop_required(v_coll_cur, v_path);
+      }
+      continue;
     }
 
     r_obj* field = v_object_list[loc];
-    struct collector* v_coll_cur = &v_collectors[key_index];
     v_coll_cur->check_colmajor_nrows(v_coll_cur, field, n_rows, v_path,
                                      nrow_path);
   }
@@ -464,8 +461,7 @@ struct collector* new_scalar_collector(bool required,
                                        r_obj* ptype_inner,
                                        r_obj* default_value,
                                        r_obj* transform,
-                                       r_obj* na,
-                                       bool rowmajor) {
+                                       r_obj* na) {
   r_obj* shelter = KEEP(r_alloc_list(2));
 
   r_obj* coll_raw = r_alloc_raw(sizeof(struct collector));
@@ -516,7 +512,7 @@ struct collector* new_scalar_collector(bool required,
   p_coll->check_colmajor_nrows = &check_colmajor_nrows_default;
   p_coll->get_ptype = &get_ptype_scalar;
   p_coll->copy = &copy_collector;
-  p_coll->rowmajor = rowmajor;
+  p_coll->data_is_flat = false;
   p_coll->unpack = false;
   assign_f_absent(p_coll, required);
 
@@ -539,8 +535,7 @@ struct collector* new_vector_collector(bool required,
                                        r_obj* na,
                                        r_obj* elt_transform,
                                        r_obj* col_names,
-                                       r_obj* list_of_ptype,
-                                       bool rowmajor) {
+                                       r_obj* list_of_ptype) {
   r_obj* shelter = KEEP(r_alloc_list(3));
 
   r_obj* coll_raw = r_alloc_raw(sizeof(struct collector));
@@ -556,7 +551,6 @@ struct collector* new_vector_collector(bool required,
   p_coll->add_default = &add_default_vector;
   p_coll->finalize = &finalize_vector;
   p_coll->check_colmajor_nrows = &check_colmajor_nrows_default;
-  p_coll->rowmajor = rowmajor;
   p_coll->unpack = false;
   assign_f_absent(p_coll, required);
 
@@ -592,8 +586,7 @@ struct collector* new_vector_collector(bool required,
 struct collector* new_variant_collector(bool required,
                                         r_obj* default_value,
                                         r_obj* transform,
-                                        r_obj* elt_transform,
-                                        bool rowmajor) {
+                                        r_obj* elt_transform) {
   r_obj* shelter = KEEP(r_alloc_list(3));
 
   r_obj* coll_raw = r_alloc_raw(sizeof(struct collector));
@@ -609,7 +602,6 @@ struct collector* new_variant_collector(bool required,
   p_coll->add_default = &add_default_variant;
   p_coll->finalize = &finalize_variant;
   p_coll->check_colmajor_nrows = &check_colmajor_nrows_default;
-  p_coll->rowmajor = rowmajor;
   p_coll->unpack = false;
   assign_f_absent(p_coll, required);
 
@@ -644,7 +636,6 @@ struct collector* new_variant_collector(bool required,
  * @param keys           Sorted character vector of expected field names.
  * @param ptype_dummy    Prototype placeholder.
  * @param n_cols         Number of output columns.
- * @param rowmajor       `true` for row-major input.
  * @return A heap-allocated collector; ownership transferred to caller.
  */
 struct collector* new_multi_collector(enum collector_type coll_type,
@@ -655,8 +646,7 @@ struct collector* new_multi_collector(enum collector_type coll_type,
                                       r_obj* names_col,
                                       r_obj* keys,
                                       r_obj* ptype_dummy,
-                                      int n_cols,
-                                      bool rowmajor) {
+                                      int n_cols) {
   r_obj* shelter = KEEP(r_alloc_list(5 + n_keys));
 
   r_obj* coll_raw = r_alloc_raw(sizeof(struct collector));
@@ -694,7 +684,6 @@ struct collector* new_multi_collector(enum collector_type coll_type,
 
   assign_f_absent(p_coll, required);
   p_coll->ptype = ptype_dummy;
-  p_coll->rowmajor = rowmajor;
 
   r_obj* multi_coll_raw = KEEP(r_alloc_raw(sizeof(struct multi_collector)));
   r_list_poke(shelter, 2, multi_coll_raw);
@@ -738,8 +727,7 @@ struct collector* new_parser(int n_keys,
                              r_obj* names_col,
                              r_obj* keys,
                              r_obj* ptype_dummy,
-                             int n_cols,
-                             bool rowmajor) {
+                             int n_cols) {
   return new_multi_collector(COLLECTOR_TYPE_row,
                              false,
                              n_keys,
@@ -748,8 +736,7 @@ struct collector* new_parser(int n_keys,
                              names_col,
                              keys,
                              ptype_dummy,
-                             n_cols,
-                             rowmajor);
+                             n_cols);
 }
 
 // See collector.h for documentation.
@@ -759,8 +746,7 @@ struct collector* new_row_collector(bool required,
                                     r_obj* col_names,
                                     r_obj* keys,
                                     r_obj* ptype_dummy,
-                                    int n_cols,
-                                    bool rowmajor) {
+                                    int n_cols) {
   return new_multi_collector(COLLECTOR_TYPE_row,
                              required,
                              n_keys,
@@ -769,8 +755,7 @@ struct collector* new_row_collector(bool required,
                              r_null,
                              keys,
                              ptype_dummy,
-                             n_cols,
-                             rowmajor);
+                             n_cols);
 }
 
 // See collector.h for documentation.
@@ -779,8 +764,7 @@ struct collector* new_sub_collector(int n_keys,
                                     r_obj* col_names,
                                     r_obj* keys,
                                     r_obj* ptype_dummy,
-                                    int n_cols,
-                                    bool rowmajor) {
+                                    int n_cols) {
   return new_multi_collector(COLLECTOR_TYPE_sub,
                              false,
                              n_keys,
@@ -789,8 +773,7 @@ struct collector* new_sub_collector(int n_keys,
                              r_null,
                              keys,
                              ptype_dummy,
-                             n_cols,
-                             rowmajor);
+                             n_cols);
 }
 
 // See collector.h for documentation.
@@ -801,8 +784,7 @@ struct collector* new_df_collector(bool required,
                                    r_obj* names_col,
                                    r_obj* keys,
                                    r_obj* ptype_dummy,
-                                   int n_cols,
-                                   bool rowmajor) {
+                                   int n_cols) {
   return new_multi_collector(COLLECTOR_TYPE_df,
                              required,
                              n_keys,
@@ -811,8 +793,7 @@ struct collector* new_df_collector(bool required,
                              names_col,
                              keys,
                              ptype_dummy,
-                             n_cols,
-                             rowmajor);
+                             n_cols);
 }
 
 // See collector.h for documentation.

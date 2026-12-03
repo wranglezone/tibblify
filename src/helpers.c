@@ -1,5 +1,5 @@
 #include "tibblify.h"
-#include "utils.h"
+#include "helpers.h"
 #include "conditions.h"
 #include "r-vctrs.h"
 
@@ -121,7 +121,7 @@ void check_names_unique(r_obj* field_names,
 }
 
 // [[register()]]
-void tibblify_init_utils(SEXP ns) {
+void tibblify_init_helpers(SEXP ns) {
   tibblify_ns_env = ns;
 
   r_preserve_global(strings_empty = r_str(""));

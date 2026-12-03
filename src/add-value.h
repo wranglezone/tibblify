@@ -11,7 +11,7 @@
  * col-major inputs.
  */
 
-#include "utils.h"
+#include "helpers.h"
 #include "collector.h"
 #include "Path.h"
 #include "tibblify.h"

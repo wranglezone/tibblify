@@ -270,22 +270,6 @@
   ))
 }
 
-#' Error for missing required colmajor field
-#'
-#' @inheritParams .shared-params
-#' @inherit .tibblify_abort_old return
-#' @keywords internal
-.stop_required_colmajor <- function(path) {
-  n <- path[[1]] + 1L
-  path_elts <- path[[2]]
-  path[[1]] <- path[[1]] - 1L
-  path_str <- .path_to_string(path)
-  .tibblify_abort_old(c(
-    "Field {.field {path_elts[[n]]}} is required but does not exist in {.arg {path_str}}.",
-    i = 'For {.code .input_form = "colmajor"} every field is required.'
-  ))
-}
-
 #' Error for non-list element
 #'
 #' @inheritParams .shared-params

@@ -48,11 +48,13 @@ tspec_recursive(
 the resulting column. Otherwise, the name of the input will be used for the
 column name.}
 
-\item{.input_form}{(\code{character(1)}) The input form of data-frame-like lists.
-Can be one of:
+\item{.input_form}{(\code{character(1)}) How to interpret a list that is not a
+data frame (data frames are always treated as column-major, regardless of
+\code{.input_form}). Can be one of:
 \itemize{
-\item \code{"rowmajor"}: The default. The input is a named list of rows.
-\item \code{"colmajor"}: The input is a named list of columns.
+\item \code{"rowmajor"}: The default. List inputs are treated as a list of rows
+(objects).
+\item \code{"colmajor"}: List inputs are treated as a named list of columns.
 }}
 
 \item{.names_to}{(\code{character(1)} or \code{NULL}) The name of the column in the
@@ -87,10 +89,6 @@ A tibblify specification.
 Use \code{tspec_df()} to specify how to convert a list of objects to a tibble. Use
 \code{tspec_row()} to specify how to convert an object to a one-row tibble. Use
 \code{tspec_object()} to specify how to convert an object to a list.
-}
-\details{
-In column-major format, all fields are required, regardless of the
-\code{.required} argument.
 }
 \examples{
 tspec_df(
