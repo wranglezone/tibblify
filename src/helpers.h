@@ -1,5 +1,5 @@
-#ifndef TIBBLIFY_UTILS_H
-#define TIBBLIFY_UTILS_H
+#ifndef TIBBLIFY_HELPERS_H
+#define TIBBLIFY_HELPERS_H
 
 #include "collector.h"
 #include "tibblify.h"

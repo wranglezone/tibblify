@@ -31,8 +31,13 @@ Testing functions load code automatically. You do not need to call `library()` o
 Goal: **100%** for every edited file. After editing `R/file_name.R`, verify:
 
 ```r
-covr_res <- devtools:::test_coverage_active_file("R/file_name.R")
-which(purrr::map_int(covr_res, "value") == 0)
+withr::with_options(
+  c(covr.gcov = ""),
+  {
+    covr_res <- devtools:::test_coverage_active_file("R/file_name.R")
+    which(purrr::map_int(covr_res, "value") == 0)
+  }
+)
 ```
 
 Files excluded from the coverage requirement:

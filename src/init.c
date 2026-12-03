@@ -40,12 +40,12 @@ export void R_init_tibblify(DllInfo* dll){
 // Initialization Hooks
 // --------------------------------------------------------
 
-void tibblify_init_utils(SEXP ns);
+void tibblify_init_helpers(SEXP ns);
 SEXP r_init_library(SEXP);
 
 SEXP tibblify_initialize(SEXP ns, SEXP vctrs_ns) {
   r_init_library(ns);
-  tibblify_init_utils(ns);
+  tibblify_init_helpers(ns);
   rvctrs_init(vctrs_ns);
   stbl_init_api();
 

@@ -60,3 +60,31 @@ test_that("prints arguments of tspec_recursive (#155)", {
     'tspec_recursive(\n  .children = "children",\n  tib_int("a"),\n)'
   )
 })
+
+test_that("prints .input_form of tspec_row and tspec_object (#noissue)", {
+  expect_equal(
+    format(tspec_row(tib_int("a"), .input_form = "colmajor")),
+    'tspec_row(\n  .input_form = "colmajor",\n  tib_int("a"),\n)'
+  )
+  expect_equal(
+    format(tspec_object(tib_int("a"), .input_form = "colmajor")),
+    'tspec_object(\n  .input_form = "colmajor",\n  tib_int("a"),\n)'
+  )
+})
+
+test_that("prints .children_to and .input_form of tspec_recursive (#noissue)", {
+  expect_equal(
+    format(
+      tspec_recursive(
+        tib_int("a"),
+        .children = "children",
+        .children_to = "kids",
+        .input_form = "colmajor"
+      )
+    ),
+    paste0(
+      'tspec_recursive(\n  .children = "children",\n  .children_to = "kids",\n',
+      '  .input_form = "colmajor",\n  tib_int("a"),\n)'
+    )
+  )
+})

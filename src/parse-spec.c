@@ -1,10 +1,9 @@
 #include "parse-spec.h"
 #include "collector.h"
-#include "utils.h"
+#include "helpers.h"
 #include "tibblify.h"
 
 struct collector* parse_spec_elt(r_obj* spec_elt,
-                                 bool rowmajor,
                                  bool parser_flag) {
   r_obj* type = r_chr_get(r_list_get_by_name(spec_elt, "type"), 0);
 
@@ -32,16 +31,14 @@ struct collector* parse_spec_elt(r_obj* spec_elt,
                                names_col,
                                keys,
                                ptype_dummy,
-                               n_cols,
-                               rowmajor);
+                               n_cols);
     } else if (type == r_string_types.sub) {
       p_collector = new_sub_collector(n_fields,
                                     coll_locations,
                                     col_names,
                                     keys,
                                     ptype_dummy,
-                                    n_cols,
-                                    rowmajor);
+                                    n_cols);
     } else if (type == r_string_types.row) {
       const bool required = r_lgl_get(r_list_get_by_name(spec_elt, "required"), 0);
       p_collector = new_row_collector(required,
@@ -50,8 +47,7 @@ struct collector* parse_spec_elt(r_obj* spec_elt,
                                       col_names,
                                       keys,
                                       ptype_dummy,
-                                      n_cols,
-                                      rowmajor);
+                                      n_cols);
 
 
     } else if (type == r_string_types.df) {
@@ -67,14 +63,13 @@ struct collector* parse_spec_elt(r_obj* spec_elt,
                                      names_col,
                                      keys,
                                      ptype_dummy,
-                                     n_cols,
-                                     rowmajor);
+                                     n_cols);
     } else {
       r_stop_internal("Unexpected collector type."); // # nocov
     }
 
     KEEP(p_collector->shelter);
-    collector_add_fields(p_collector, ffi_fields_spec, rowmajor);
+    collector_add_fields(p_collector, ffi_fields_spec);
 
     FREE(1);
     return p_collector;
@@ -94,8 +89,7 @@ struct collector* parse_spec_elt(r_obj* spec_elt,
     return new_variant_collector(required,
                                  default_value,
                                  transform,
-                                 elt_transform,
-                                 rowmajor);
+                                 elt_transform);
   }
 
   r_obj* ptype = r_list_get_by_name(spec_elt, "ptype");
@@ -107,8 +101,7 @@ struct collector* parse_spec_elt(r_obj* spec_elt,
                                 ptype_inner,
                                 default_value,
                                 transform,
-                                na,
-                                rowmajor);
+                                na);
   } else if (type == r_string_types.vector) {
     r_obj* input_form = r_chr_get(r_list_get_by_name(spec_elt, "input_form"), 0);
 
@@ -123,8 +116,7 @@ struct collector* parse_spec_elt(r_obj* spec_elt,
                                 r_list_get_by_name(spec_elt, "na"),
                                 r_list_get_by_name(spec_elt, "elt_transform"),
                                 r_list_get_by_name(spec_elt, "col_names"),
-                                r_list_get_by_name(spec_elt, "list_of_ptype"),
-                                rowmajor);
+                                r_list_get_by_name(spec_elt, "list_of_ptype"));
   } else {
     r_printf("%s", CHAR(type)); // # nocov
     r_printf("%s", CHAR(r_string_types.scalar)); // # nocov
@@ -133,14 +125,13 @@ struct collector* parse_spec_elt(r_obj* spec_elt,
 }
 
 void collector_add_fields(struct collector* p_coll,
-                          r_obj* fields,
-                          bool rowmajor) {
+                          r_obj* fields) {
   struct multi_collector* p_multi_coll = &p_coll->details.multi_coll;
   r_obj* const * v_spec = r_list_cbegin(fields);
   int n_fields = r_length(fields);
 
   for (r_ssize i = 0; i < n_fields; ++i) {
-    struct collector* coll_i = parse_spec_elt(v_spec[i], rowmajor, false);
+    struct collector* coll_i = parse_spec_elt(v_spec[i], false);
     r_list_poke(p_coll->shelter, 5 + i, coll_i->shelter);
     p_multi_coll->collectors[i] = *coll_i;
 
@@ -152,9 +143,5 @@ void collector_add_fields(struct collector* p_coll,
 }
 
 struct collector* create_parser(r_obj* spec) {
-  bool rowmajor = r_lgl_get(r_list_get_by_name(spec, "rowmajor"), 0);
-
-  return parse_spec_elt(spec,
-                        rowmajor,
-                        true);
+  return parse_spec_elt(spec, true);
 }

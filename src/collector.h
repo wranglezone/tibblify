@@ -195,7 +195,7 @@ struct recursive_collector {
 struct collector {
   r_obj* shelter;  /**< GC root list protecting all R objects owned by this collector. */
 
-  /** Allocate storage for `n_rows` values (row-major) or reset state (col-major). */
+  /** Allocate storage for `n_rows` values and reset state. */
   void (*alloc)(struct collector* v_collector, r_ssize n_rows);
   /** Store one value from the current row (row-major parse). */
   void (*add_value)(struct collector* v_collector, r_obj* value, struct Path* v_path);
@@ -225,7 +225,8 @@ struct collector {
    */
   struct collector* (*copy)(struct collector* v_collector);
 
-  bool rowmajor;  /**< `true` for row-major input; `false` for col-major. */
+  /** `true` if `data` is already a flat vector (col-major input) instead of a list of values; only used by generic scalar collectors. */
+  bool data_is_flat;
   bool unpack;    /**< `true` for sub-collectors that unpack into the parent frame. */
 
   r_obj* transform;  /**< Post-processing transform function, or `r_null`. */
@@ -261,7 +262,6 @@ struct collector {
  * @param default_value  Value to use when the field is `NULL`.
  * @param transform      Post-processing function, or `r_null`.
  * @param na             R value for `NULL` fields (non-atomic path only).
- * @param rowmajor       `true` for row-major input.
  * @return A heap-allocated collector; ownership transferred to caller.
  */
 struct collector* new_scalar_collector(bool required,
@@ -269,8 +269,7 @@ struct collector* new_scalar_collector(bool required,
                                        r_obj* ptype_inner,
                                        r_obj* default_value,
                                        r_obj* transform,
-                                       r_obj* na,
-                                       bool rowmajor);
+                                       r_obj* na);
 
 /**
  * Construct a vector (list-of) collector.
@@ -290,7 +289,6 @@ struct collector* new_scalar_collector(bool required,
  * @param elt_transform             Per-element transform, or `r_null`.
  * @param col_names                 Column names for object-form input.
  * @param list_of_ptype             Prototype attached to the `list_of` attribute.
- * @param rowmajor                  `true` for row-major input.
  * @return A heap-allocated collector; ownership transferred to caller.
  */
 struct collector* new_vector_collector(bool required,
@@ -304,8 +302,7 @@ struct collector* new_vector_collector(bool required,
                                        r_obj* na,
                                        r_obj* elt_transform,
                                        r_obj* col_names,
-                                       r_obj* list_of_ptype,
-                                       bool rowmajor);
+                                       r_obj* list_of_ptype);
 
 /**
  * Construct a variant (untyped list) collector.
@@ -316,14 +313,12 @@ struct collector* new_vector_collector(bool required,
  * @param default_value  Value to use when the field is absent.
  * @param transform      Post-processing function, or `r_null`.
  * @param elt_transform  Per-element transform, or `r_null`.
- * @param rowmajor       `true` for row-major input.
  * @return A heap-allocated collector; ownership transferred to caller.
  */
 struct collector* new_variant_collector(bool required,
                                         r_obj* default_value,
                                         r_obj* transform,
-                                        r_obj* elt_transform,
-                                        bool rowmajor);
+                                        r_obj* elt_transform);
 
 /**
  * Construct a row collector for a `tib_row()` spec entry.
@@ -338,7 +333,6 @@ struct collector* new_variant_collector(bool required,
  * @param keys           Sorted character vector of expected field names.
  * @param ptype_dummy    Prototype placeholder (computed from children).
  * @param n_cols         Number of output columns.
- * @param rowmajor       `true` for row-major input.
  * @return A heap-allocated collector; ownership transferred to caller.
  */
 struct collector* new_row_collector(bool required,
@@ -347,8 +341,7 @@ struct collector* new_row_collector(bool required,
                                     r_obj* col_names,
                                     r_obj* keys,
                                     r_obj* ptype_dummy,
-                                    int n_cols,
-                                    bool rowmajor);
+                                    int n_cols);
 
 /**
  * Construct a sub-collector for a `tib_row()` spec entry with `unpack = TRUE`.
@@ -363,7 +356,6 @@ struct collector* new_row_collector(bool required,
  * @param keys           Sorted character vector of expected field names.
  * @param ptype_dummy    Prototype placeholder.
  * @param n_cols         Number of output columns.
- * @param rowmajor       `true` for row-major input.
  * @return A heap-allocated collector; ownership transferred to caller.
  */
 struct collector* new_sub_collector(int n_keys,
@@ -371,8 +363,7 @@ struct collector* new_sub_collector(int n_keys,
                                     r_obj* col_names,
                                     r_obj* keys,
                                     r_obj* ptype_dummy,
-                                    int n_cols,
-                                    bool rowmajor);
+                                    int n_cols);
 
 /**
  * Construct a df collector for a `tib_df()` spec entry.
@@ -387,7 +378,6 @@ struct collector* new_sub_collector(int n_keys,
  * @param keys           Sorted character vector of expected field names.
  * @param ptype_dummy    Prototype placeholder.
  * @param n_cols         Number of output columns.
- * @param rowmajor       `true` for row-major input.
  * @return A heap-allocated collector; ownership transferred to caller.
  */
 struct collector* new_df_collector(bool required,
@@ -397,8 +387,7 @@ struct collector* new_df_collector(bool required,
                                    r_obj* names_col,
                                    r_obj* keys,
                                    r_obj* ptype_dummy,
-                                   int n_cols,
-                                   bool rowmajor);
+                                   int n_cols);
 
 /**
  * Construct the top-level parser collector from a spec.
@@ -414,7 +403,6 @@ struct collector* new_df_collector(bool required,
  * @param keys           Sorted character vector of expected field names.
  * @param ptype_dummy    Prototype placeholder.
  * @param n_cols         Number of output columns.
- * @param rowmajor       `true` for row-major input.
  * @return A heap-allocated collector; ownership transferred to caller.
  */
 struct collector* new_parser(int n_keys,
@@ -423,8 +411,7 @@ struct collector* new_parser(int n_keys,
                              r_obj* names_col,
                              r_obj* keys,
                              r_obj* ptype_dummy,
-                             int n_cols,
-                             bool rowmajor);
+                             int n_cols);
 
 /**
  * Construct a recursive collector.

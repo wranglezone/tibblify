@@ -103,11 +103,11 @@ test_that("tibblify errors if colmajor fields have different sizes (#noissue)", 
   )
 })
 
-test_that("tibblify errors if required colmajor nested field is absent (#noissue)", {
+test_that("tibblify errors if required colmajor nested field is absent (#182)", {
   spec <- tspec_df(.input_form = "colmajor", tib_row("row", tib_int("a")))
   expect_error(
     tibblify(list(row = list(b = 1:2)), spec),
-    "every field is required"
+    "Field a is required but does not exist"
   )
 })
 
@@ -134,6 +134,182 @@ test_that("tibblify errors if colmajor input is unnamed (#noissue)", {
   expect_error(
     tibblify(list(1:2), spec),
     "not named"
+  )
+})
+
+test_that("nested data frames respect `.required = FALSE` in rowmajor specs (#182)", {
+  spec <- tspec_df(
+    tib_int("a"),
+    tib_df(
+      "b",
+      tib_int("c", .required = FALSE),
+      tib_int("d", .required = FALSE)
+    )
+  )
+  ptype_b <- tibble(c = integer(), d = integer())
+
+  # Empty data frame in a row
+  x_empty <- tibble(
+    a = 1:2,
+    b = list(
+      data.frame(c = c(1L, NA), d = c(2L, NA)),
+      data.frame()
+    )
+  )
+  expect_identical(
+    tibblify(x_empty, spec),
+    tibble(
+      a = 1:2,
+      b = vctrs::list_of(
+        tibble(c = c(1L, NA), d = c(2L, NA)),
+        ptype_b,
+        .ptype = ptype_b
+      )
+    )
+  )
+
+  # Column absent from one data frame
+  x_absent <- tibble(
+    a = 1:2,
+    b = list(
+      data.frame(c = c(1L, NA), d = c(2L, NA)),
+      data.frame(c = 1L)
+    )
+  )
+  expect_identical(
+    tibblify(x_absent, spec),
+    tibble(
+      a = 1:2,
+      b = vctrs::list_of(
+        tibble(c = c(1L, NA), d = c(2L, NA)),
+        tibble(c = 1L, d = NA_integer_),
+        .ptype = ptype_b
+      )
+    )
+  )
+
+  # NULL
+  x_null <- tibble(
+    a = 1:2,
+    b = list(data.frame(c = c(1L, NA), d = c(2L, NA)), NULL)
+  )
+  expect_identical(
+    tibblify(x_null, spec),
+    tibble(
+      a = 1:2,
+      b = vctrs::list_of(
+        tibble(c = c(1L, NA), d = c(2L, NA)),
+        NULL,
+        .ptype = ptype_b
+      )
+    )
+  )
+})
+
+test_that("nested data frames from jsonlite tibblify with a guessed spec (#182)", {
+  skip_if_not_installed("jsonlite")
+  jsons <- c(
+    '[{ "a": 1, "b": [{ "c": 1, "d": 2 }, {}] }, { "a": 2, "b": [] }]',
+    '[{ "a": 1, "b": [{ "c": 1, "d": 2 }, {}] }, { "a": 2, "b": [{ "c": 1 }] }]',
+    '[{ "a": 1, "b": [{ "c": 1, "d": 2 }, {}] }, { "a": 2, "b": null }]'
+  )
+  for (json in jsons) {
+    nested_list <- jsonlite::fromJSON(json)
+    spec <- guess_tspec(nested_list)
+    expect_no_error(res <- tibblify(nested_list, spec))
+    expect_identical(res$a, 1:2)
+    expect_identical(nrow(res$b[[1]]), 2L)
+  }
+})
+
+test_that("absent optional columns in data frames use `.fill` (#182)", {
+  spec <- tspec_df(
+    tib_int("a"),
+    tib_int("b", .required = FALSE, .fill = 0L),
+    tib_int_vec("c", .required = FALSE),
+    tib_row("d", tib_int("e", .required = FALSE, .fill = 9L), .required = FALSE)
+  )
+  expect_identical(
+    tibblify(tibble(a = 1:2), spec),
+    tibblify(list(list(a = 1L), list(a = 2L)), spec)
+  )
+  expect_identical(
+    tibblify(tibble(a = 1:2, b = 5:6), spec)$b,
+    5:6
+  )
+  expect_identical(tibblify(tibble(a = 1:2), spec)$b, c(0L, 0L))
+})
+
+test_that("colmajor specs respect `.required` and `.fill` (#182, #383)", {
+  fields <- list(
+    tib_int("a"),
+    tib_int("b", .required = FALSE, .fill = 0L),
+    tib_chr("c", .required = FALSE),
+    tib_date("d", .required = FALSE, .fill = as.Date("2020-01-01")),
+    tib_int_vec("e", .required = FALSE),
+    tib_row(
+      "f",
+      tib_int("g", .required = FALSE, .fill = 9L),
+      .required = FALSE
+    ),
+    tib_df("h", tib_int("i"), .required = FALSE)
+  )
+  spec <- tspec_df(!!!fields, .input_form = "colmajor")
+  expect_identical(
+    tibblify(list(a = 1:2), spec),
+    tibblify(list(list(a = 1L), list(a = 2L)), tspec_df(!!!fields))
+  )
+  expect_identical(
+    tibblify(list(a = 1:2, b = 5:6, d = as.Date(c("2021-01-01", NA))), spec)[c(
+      "b",
+      "d"
+    )],
+    tibble(b = 5:6, d = as.Date(c("2021-01-01", NA)))
+  )
+  expect_identical(tibblify(list(a = 1:2), spec)$f$g, c(9L, 9L))
+})
+
+test_that("colmajor specs with nothing to parse give zero rows (#182, #383)", {
+  spec <- tspec_df(.input_form = "colmajor", tib_int("a", .required = FALSE))
+  expect_identical(
+    tibblify(list(other = 1:3), spec),
+    tibble(a = integer())
+  )
+  expect_error(
+    tibblify(
+      list(other = 1:3),
+      tspec_df(.input_form = "colmajor", tib_int("a"))
+    ),
+    "Field a is required but does not exist"
+  )
+})
+
+test_that("data frames are tibblified identically for either input form (#182, #383)", {
+  fields <- list(
+    tib_int("a"),
+    tib_int("b", .required = FALSE, .fill = 0L),
+    tib_date("d", .required = FALSE, .fill = as.Date("2020-01-01")),
+    tib_row("r", tib_int("x", .required = FALSE))
+  )
+  x <- tibble(
+    a = 1:2,
+    d = as.Date(c("2021-01-01", "2021-01-02")),
+    r = tibble(y = 1:2)
+  )
+  expect_identical(
+    tibblify(x, tspec_df(!!!fields, .input_form = "rowmajor")),
+    tibblify(x, tspec_df(!!!fields, .input_form = "colmajor"))
+  )
+  expect_identical(tibblify(x, tspec_df(!!!fields))$b, c(0L, 0L))
+  expect_identical(
+    tibblify(x, tspec_df(!!!fields))$d,
+    as.Date(c("2021-01-01", "2021-01-02"))
+  )
+
+  empty <- tibble(a = integer())
+  expect_identical(
+    tibblify(empty, tspec_df(!!!fields, .input_form = "colmajor")),
+    tibblify(empty, tspec_df(!!!fields))
   )
 })
 

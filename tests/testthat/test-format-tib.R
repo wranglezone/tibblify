@@ -220,6 +220,24 @@ test_that("format for tib_recursive works (#155)", {
   )
 })
 
+test_that("format for tib_recursive prints .children_to (#noissue)", {
+  local_options(cli.num_colors = 1)
+  expect_equal(
+    format(
+      tib_recursive(
+        "data",
+        .children = "children",
+        .children_to = "kids",
+        tib_int("id")
+      )
+    ),
+    paste0(
+      'tib_recursive(\n  "data",\n  .children = "children",\n',
+      '  .children_to = "kids",\n  tib_int("id"),\n)'
+    )
+  )
+})
+
 test_that("format for empty tib_* works", {
   expect_equal(format(tib_df("x")), "tib_df(\n  \"x\",\n)")
   expect_equal(format(tib_row("x")), "tib_row(\n  \"x\",\n)")

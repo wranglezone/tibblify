@@ -1,5 +1,5 @@
 #include "tibblify.h"
-#include "utils.h"
+#include "helpers.h"
 #include "Path.h"
 
 static inline
@@ -116,13 +116,6 @@ void check_colmajor_size(r_ssize n_value, r_ssize* n_rows, struct Path* path, st
     stop_colmajor_wrong_size_element(path->data, n_value, nrow_path->data, *n_rows);
   }
 }
-
-static inline
-void stop_required_colmajor(r_obj* path) {
-  r_obj* call = KEEP(r_call2(r_sym(".stop_required_colmajor"),
-                             path));
-  r_eval(call, tibblify_ns_env);
-} // # nocov
 
 static inline
 void stop_non_list_element(r_obj* path, r_obj* x) {

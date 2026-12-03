@@ -29,7 +29,7 @@ test_that(".path_to_string() formats root and nested paths (#noissue)", {
   )
 })
 
-test_that("error helpers report contextual path information (#noissue)", {
+test_that("error helpers report contextual path information (#182)", {
   expect_error(.stop_required(list(1L, list("a", "b"))), "required")
   expect_error(.stop_scalar(list(0L, list("a")), 2), "must have size")
   expect_error(.stop_duplicate_name(list(0L, list("a")), "nm"), "duplicated")
@@ -68,10 +68,6 @@ test_that("error helpers report contextual path information (#noissue)", {
       2
     ),
     "same size"
-  )
-  expect_error(
-    .stop_required_colmajor(list(1L, list("a", "b"))),
-    "every field is required"
   )
   expect_error(.stop_non_list_element(list(0L, list("a")), 1), "must be a list")
 })

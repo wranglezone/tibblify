@@ -1,7 +1,7 @@
 #include "finalize.h"
 #include "tibblify.h"
 #include "collector.h"
-#include "utils.h"
+#include "helpers.h"
 #include "r-vctrs.h"
 #include "stbl.h"
 
@@ -23,7 +23,7 @@ r_obj* finalize_scalar(struct collector* v_collector) {
   // non-atomic scalars are collected in a list. Therefore, they need to be
   // flattened into a vector. In colmajor format the data is already in
   // vector form, so no need to flatten.
-  if (v_collector->rowmajor) {
+  if (!v_collector->data_is_flat) {
     data = rvctrs_list_unchop(v_collector->data,
                               v_collector->details.vec_coll.ptype_inner);
   }

@@ -2,7 +2,7 @@
 #include "conditions.h"
 #include "finalize.h"
 #include "Path.h"
-#include "utils.h"
+#include "helpers.h"
 #include "tibblify.h"
 #include "r-vctrs.h"
 #include "stbl.h"
@@ -235,6 +235,7 @@ void add_value_chr_colmajor(struct collector* v_collector, r_obj* value, struct 
 
 void add_value_scalar_colmajor(struct collector* v_collector, r_obj* value, struct Path* v_path) {
   ADD_VALUE_COLMAJOR(v_collector->details.scalar_coll.ptype_inner);
+  v_collector->data_is_flat = true;
 }
 
 /**
@@ -476,7 +477,11 @@ void add_value_row_colmajor(struct collector* v_collector, r_obj* value, struct 
 
     struct collector* v_cur_coll = &v_collectors[key_index];
     if (loc < 0) {
-      r_stop_internal("Field is absent in colmajor."); // # nocov
+      // Absent fields respect `.required` and `.fill`: add the default once
+      // per row (this errors if the field is required).
+      for (r_ssize row = 0; row < v_multi_coll->n_rows; ++row) {
+        v_cur_coll->add_default_absent(v_cur_coll, v_path);
+      }
     } else {
       r_obj* cur_value = v_value[loc];
       v_cur_coll->add_value_colmajor(v_cur_coll, cur_value, v_path);
@@ -566,7 +571,8 @@ void add_value_recursive_colmajor(struct collector* v_collector, r_obj* value, s
 /**
  * Parse a row-major value into a row collector and finalize to output.
  *
- * For data-frame inputs, columns are processed through col-major row handlers.
+ * Data frames are always parsed as col-major (see `parse_colmajor()`),
+ * regardless of the spec's `.input_form`.
  * For list inputs, rows are iterated while updating the path with row indices.
  *
  * @param v_collector Parser/collector configured from the spec.
@@ -577,12 +583,12 @@ void add_value_recursive_colmajor(struct collector* v_collector, r_obj* value, s
 r_obj* parse(struct collector* v_collector,
              r_obj* value,
              struct Path* v_path) {
-  r_ssize n_rows = short_vec_size(value);
-  alloc_row_collector(v_collector, n_rows);
-
+  r_obj* out;
   if (r_is_data_frame(value)) {
-    add_value_row_colmajor(v_collector, value, v_path);
+    out = KEEP(parse_colmajor(v_collector, value, v_path));
   } else {
+    r_ssize n_rows = short_vec_size(value);
+    alloc_row_collector(v_collector, n_rows);
     check_list(value, v_path);
 
     path_down(v_path);
@@ -593,14 +599,15 @@ r_obj* parse(struct collector* v_collector,
       add_value_row(v_collector, row, v_path);
     }
     path_up(v_path);
-  }
 
-  r_obj* out = finalize_row(v_collector);
+    out = KEEP(finalize_row(v_collector));
+  }
 
   if (v_collector->details.multi_coll.names_col != r_null) {
     r_list_poke(out, 0, names2(value));
   }
 
+  FREE(1);
   return out;
 }
 
@@ -630,8 +637,10 @@ r_obj* parse_colmajor(struct collector* v_collector,
                          v_path,
                          &nrow_path);
 
+  // Without any field present in the input the size is unknown. A data frame
+  // knows its own size; otherwise there is nothing to parse.
   if (n_rows == -1) {
-    r_abort("Could not determine number of rows."); // # nocov
+    n_rows = r_is_data_frame(value) ? short_vec_size(value) : 0;
   }
 
   alloc_row_collector(v_collector, n_rows);

@@ -44,7 +44,7 @@ extern SEXP syms_vec_flatten;
 /**
  * Pre-interned R strings for the `input_form` spec field.
  *
- * Initialized at package load via `tibblify_init_utils()`. Use pointer
+ * Initialized at package load via `tibblify_init_helpers()`. Use pointer
  * equality (`==`) rather than string comparison for fast dispatch.
  */
 struct r_string_input_form_struct {
@@ -56,7 +56,7 @@ extern struct r_string_input_form_struct r_string_input_form;
 /**
  * Pre-interned R strings for the collector `type` field.
  *
- * Initialized at package load via `tibblify_init_utils()`. Use pointer
+ * Initialized at package load via `tibblify_init_helpers()`. Use pointer
  * equality (`==`) rather than string comparison for fast dispatch.
  */
 struct r_string_types_struct {
@@ -74,7 +74,7 @@ extern struct r_string_types_struct r_string_types;
 /**
  * Pre-interned R strings for the vector collector `input_form` field.
  *
- * Initialized at package load via `tibblify_init_utils()`. Use pointer
+ * Initialized at package load via `tibblify_init_helpers()`. Use pointer
  * equality (`==`) rather than string comparison for fast dispatch.
  */
 struct r_vector_form_struct {
