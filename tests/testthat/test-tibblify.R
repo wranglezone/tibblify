@@ -240,7 +240,7 @@ test_that("absent optional columns in data frames use `.fill` (#182)", {
   expect_identical(tibblify(tibble(a = 1:2), spec)$b, c(0L, 0L))
 })
 
-test_that("colmajor specs respect `.required` and `.fill` (#182, #383)", {
+test_that("colmajor specs respect `.required` and `.fill` (#182, #185, #383)", {
   fields <- list(
     tib_int("a"),
     tib_int("b", .required = FALSE, .fill = 0L),
@@ -284,7 +284,7 @@ test_that("colmajor specs with nothing to parse give zero rows (#182, #383)", {
   )
 })
 
-test_that("data frames are tibblified identically for either input form (#182, #383)", {
+test_that("data frames are tibblified identically for either input form (#182, #185, #383)", {
   fields <- list(
     tib_int("a"),
     tib_int("b", .required = FALSE, .fill = 0L),
