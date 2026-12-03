@@ -98,9 +98,11 @@ column name.</p></dd>
 
 
 <dt id="arg--input-form">.input_form<a class="anchor" aria-label="anchor" href="#arg--input-form"></a></dt>
-<dd><p>(<code>character(1)</code>) The input form of data-frame-like lists.
-Can be one of:</p><ul><li><p><code>"rowmajor"</code>: The default. The input is a named list of rows.</p></li>
-<li><p><code>"colmajor"</code>: The input is a named list of columns.</p></li>
+<dd><p>(<code>character(1)</code>) How to interpret a list that is not a
+data frame (data frames are always treated as column-major, regardless of
+<code>.input_form</code>). Can be one of:</p><ul><li><p><code>"rowmajor"</code>: The default. List inputs are treated as a list of rows
+(objects).</p></li>
+<li><p><code>"colmajor"</code>: List inputs are treated as a named list of columns.</p></li>
 </ul></dd>
 
 
@@ -138,11 +140,6 @@ children.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A tibblify specification.</p>
-    </div>
-    <div class="section level2">
-    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>In column-major format, all fields are required, regardless of the
-<code>.required</code> argument.</p>
     </div>
 
     <div class="section level2">

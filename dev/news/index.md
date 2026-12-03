@@ -2,6 +2,17 @@
 
 ## tibblify (development version)
 
+- [`tibblify()`](https://tibblify.wrangle.zone/dev/reference/tibblify.md)
+  now always processes data frames (including nested ones, such as those
+  created by
+  [`jsonlite::fromJSON()`](https://rdrr.io/pkg/jsonlite/man/fromJSON.html))
+  as column-major, regardless of `.input_form`, and always respects
+  `.required` and `.fill` for fields that are missing from the input.
+  Previously, data frames in a row-major spec ignored `.required` and
+  `.fill`, and `.input_form = "colmajor"` required every field even if
+  some were marked as optional
+  ([\#182](https://github.com/wranglezone/tibblify/issues/182),
+  [\#383](https://github.com/wranglezone/tibblify/issues/383)).
 - [`tspec_df()`](https://tibblify.wrangle.zone/dev/reference/tspec_df.md),
   [`tspec_row()`](https://tibblify.wrangle.zone/dev/reference/tspec_df.md),
   [`tspec_object()`](https://tibblify.wrangle.zone/dev/reference/tspec_df.md),

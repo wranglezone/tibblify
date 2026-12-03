@@ -18,12 +18,14 @@ Check that `.names_to` is valid for the given input form
 
 - .input_form:
 
-  (`character(1)`) The input form of data-frame-like lists. Can be one
-  of:
+  (`character(1)`) How to interpret a list that is not a data frame
+  (data frames are always treated as column-major, regardless of
+  `.input_form`). Can be one of:
 
-  - `"rowmajor"`: The default. The input is a named list of rows.
+  - `"rowmajor"`: The default. List inputs are treated as a list of rows
+    (objects).
 
-  - `"colmajor"`: The input is a named list of columns.
+  - `"colmajor"`: List inputs are treated as a named list of columns.
 
 - .call:
 

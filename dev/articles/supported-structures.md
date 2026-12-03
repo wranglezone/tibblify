@@ -396,4 +396,5 @@ tibblify(x, df_spec)
 #> 2     2 FALSE
 ```
 
-This is roughly equivalent to `tibble::as_tibble(x)`.
+This is roughly equivalent to `tibble::as_tibble(x)`. Data frames are
+always parsed this way, regardless of `.input_form`.
