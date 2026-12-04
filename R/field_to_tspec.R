@@ -26,16 +26,7 @@
 #' field_to_tspec(spec, "address")
 #' field_to_tspec_row(spec, "address")
 field_to_tspec <- function(spec, name) {
-  .check_field_exists(spec, name)
-  field <- spec[["fields"]][[name]]
-  if (!field[["type"]] %in% c("df", "row", "recursive")) {
-    .tibblify_abort_old(
-      c(
-        "Field {.field {name}} must be a {.fn tib_df}, {.fn tib_row}, or {.fn tib_recursive} field.",
-        x = "Field {.field {name}} is a {.fn tib_{field[[\"type\"]]}} field."
-      )
-    )
-  }
+  field <- .get_nested_field(spec, name)
   switch(
     field[["type"]],
     df = field_to_tspec_df(spec, name),
@@ -85,17 +76,8 @@ field_to_tspec_recursive <- function(spec, name) {
 #' @returns (`tib_collector`) The field spec.
 #' @keywords internal
 .get_nested_field <- function(spec, name, .call = caller_env()) {
-  .check_field_exists(spec, name, .call)
-  field <- spec[["fields"]][[name]]
-  if (!field[["type"]] %in% c("df", "row", "recursive")) {
-    .tibblify_abort_old(
-      c(
-        "Field {.field {name}} must be a {.fn tib_df}, {.fn tib_row}, or {.fn tib_recursive} field.",
-        x = "Field {.field {name}} is a {.fn tib_{field[[\"type\"]]}} field."
-      ),
-      call = .call
-    )
-  }
+  field <- .get_field(spec, name, .call)
+  .check_nested_field(field, name, .call)
   field
 }
 
@@ -114,38 +96,87 @@ field_to_tspec_recursive <- function(spec, name) {
   fn_name,
   .call = caller_env()
 ) {
-  .check_field_exists(spec, name, .call)
-  field <- spec[["fields"]][[name]]
+  field <- .get_field(spec, name, .call)
   if (field[["type"]] != type) {
-    .tibblify_abort_old(
-      c(
-        "Field {.field {name}} must be a {.fn {fn_name}} field.",
-        x = "Field {.field {name}} is a {.fn tib_{field[[\"type\"]]}} field."
-      ),
-      call = .call
+    .stop_field_wrong_type(
+      name,
+      field[["type"]],
+      paste0("{.fn ", fn_name, "}"),
+      .call = .call
     )
   }
   field
 }
 
-#' Check that a named field exists in a spec
+#' Get a named field from a spec
 #'
 #' @inheritParams .shared-params
-#' @returns `NULL` (invisibly). Throws an error if the field does not exist.
+#' @returns (`tib_collector`) The field spec. Throws an error if `spec` isn't a
+#'   tspec, `name` isn't a string, or the field doesn't exist.
 #' @keywords internal
-.check_field_exists <- function(spec, name, .call = caller_env()) {
-  if (!.is_tspec(spec)) {
-    .tibblify_abort_old(
-      "{.arg spec} must be a tibblify spec.",
-      call = .call
+.get_field <- function(spec, name, .call = caller_env()) {
+  .check_tspec(spec, call = .call)
+  # `allowed_values = NULL` means "anything goes", so use `NA` (which is
+  # rejected by `allow_na = FALSE` anyway) when the spec has no fields.
+  known_fields <- names(spec[["fields"]]) %||% NA_character_
+  name <- stbl::stabilize_chr_scalar(
+    name,
+    allow_na = FALSE,
+    allowed_values = known_fields,
+    call = .call
+  ) |>
+    stbl::replace_stbl_error(
+      message = "Field {.field {name}} doesn't exist in {.arg spec}.",
+      stbl_error_subclass = "allowed_values",
+      new_error_class = stbl::compile_pkg_error_classes(
+        "tibblify",
+        "tspec",
+        "missing_field"
+      ),
+      message_env = current_env()
+    )
+  spec[["fields"]][[name]]
+}
+
+#' Check that a field is a df, row, or recursive field
+#'
+#' @param field (`tib_collector`) The field to check.
+#' @inheritParams .shared-params
+#' @returns `field` (invisibly) if valid; otherwise throws an error.
+#' @keywords internal
+.check_nested_field <- function(field, name, .call = caller_env()) {
+  if (!field[["type"]] %in% c("df", "row", "recursive")) {
+    .stop_field_wrong_type(
+      name,
+      field[["type"]],
+      "{.fn tib_df}, {.fn tib_row}, or {.fn tib_recursive}",
+      .call = .call
     )
   }
-  name <- stbl::stabilize_chr_scalar(name, allow_na = FALSE, call = .call)
-  if (!name %in% names(spec[["fields"]])) {
-    .tibblify_abort_old(
-      "Field {.field {name}} doesn't exist in {.arg spec}.",
-      call = .call
-    )
-  }
-  invisible(NULL)
+  invisible(field)
+}
+
+#' Error for a field of the wrong type
+#'
+#' @param type_act (`character(1)`) The actual type of the field.
+#' @param expected (`character(1)`) A cli-formatted description of the
+#'   expected field type(s).
+#' @inheritParams .shared-params
+#' @inherit .tibblify_abort return
+#' @keywords internal
+.stop_field_wrong_type <- function(
+  name,
+  type_act,
+  expected,
+  .call = caller_env()
+) {
+  .tibblify_abort(
+    c(
+      paste0("Field {.field {name}} must be a ", expected, " field."),
+      x = "Field {.field {name}} is a {.fn tib_{type_act}} field."
+    ),
+    c("tspec", "wrong_field_type"),
+    call = .call,
+    message_env = current_env()
+  )
 }

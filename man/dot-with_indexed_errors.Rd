@@ -7,6 +7,7 @@
 .with_indexed_errors(
   expr,
   message,
+  subclass,
   error_call = caller_env(),
   env = caller_env()
 )
@@ -16,6 +17,9 @@
 wrapped.}
 
 \item{message}{(\code{character}) A cli message template.}
+
+\item{subclass}{(\code{character}) Class(es) to assign to the error. Will be
+prefixed by "tibblify-error-".}
 
 \item{error_call}{(\code{environment}) The environment to use for error messages.}
 

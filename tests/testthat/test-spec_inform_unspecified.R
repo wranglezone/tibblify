@@ -21,11 +21,11 @@ test_that("informing about unspecified looks good (#38)", {
   expect_snapshot({
     .spec_inform_unspecified(spec)
   })
-  expect_snapshot(
-    {
-      .spec_inform_unspecified(spec, "error")
-    },
-    error = TRUE
+  stbl::expect_pkg_error_snapshot(
+    .spec_inform_unspecified(spec, "error"),
+    "tibblify",
+    "spec",
+    "unspecified"
   )
 })
 

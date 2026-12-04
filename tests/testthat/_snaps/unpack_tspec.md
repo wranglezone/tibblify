@@ -1,20 +1,3 @@
-# only unpack field in `fields` (#165)
-
-    Code
-      (expect_error(unpack_tspec(spec, fields = "not-there")))
-    Output
-      <error/rlang_error>
-      Error in `unpack_tspec()`:
-      ! Can't unpack fields that don't exist.
-      Field not-there doesn't exist.
-    Code
-      (expect_error(unpack_tspec(spec, fields = c("not-there", "also-not-there"))))
-    Output
-      <error/rlang_error>
-      Error in `unpack_tspec()`:
-      ! Can't unpack fields that don't exist.
-      Fields not-there and also-not-there don't exist.
-
 # names are repaired (#165)
 
     Code
@@ -23,14 +6,4 @@
       <error/rlang_error>
       Error in `unpack_tspec()`:
       ! `names_repair` must be one of "unique", "universal", "check_unique", "unique_quiet", or "universal_quiet", not "minimal".
-    Code
-      (expect_error(unpack_tspec(spec, names_repair = "check_unique")))
-    Output
-      <error/rlang_error>
-      Error in `unpack_tspec()`:
-      ! In field y.
-      Caused by error in `unpack_tspec()`:
-      ! Names must be unique.
-      x These names are duplicated:
-        * "b" at locations 1 and 2.
 

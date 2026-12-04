@@ -12,7 +12,12 @@ guess_tspec_list <- function(
   rlang::check_dots_empty()
   .check_list(x)
   if (rlang::is_empty(x)) {
-    cli::cli_abort("{.arg {arg}} must not be empty.", call = call)
+    .tibblify_abort(
+      "{.arg {arg}} must not be empty.",
+      c("guess", "empty_input"),
+      call = call,
+      message_env = current_env()
+    )
   }
 
   # if `x` is both an object list and an object, we default to treating it as

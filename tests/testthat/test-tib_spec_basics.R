@@ -132,31 +132,44 @@ test_that("tib_vector checks arguments (#380)", {
   )
 
   # .names_to
-  expect_snapshot({
-    # .input_form != "object"
-    (expect_error(tib_vector(
+  # .input_form != "object"
+  stbl::expect_pkg_error_classes(
+    tib_vector(
       "x",
       integer(),
       .input_form = "scalar_list",
       .values_to = "val",
       .names_to = "name"
-    )))
-    # .values_to = NULL
-    (expect_error(tib_vector(
+    ),
+    "tibblify",
+    "tib",
+    "names_to_scalar_list"
+  )
+  # .values_to = NULL
+  stbl::expect_pkg_error_classes(
+    tib_vector(
       "x",
       integer(),
       .input_form = "object",
       .names_to = "name"
-    )))
-    # .values_to = .names_to
-    (expect_error(tib_vector(
+    ),
+    "tibblify",
+    "tib",
+    "names_to_without_values_to"
+  )
+  # .values_to = .names_to
+  stbl::expect_pkg_error_classes(
+    tib_vector(
       "x",
       integer(),
       .input_form = "object",
       .values_to = "val",
       .names_to = "val"
-    )))
-  })
+    ),
+    "tibblify",
+    "tib",
+    "names_to_equals_values_to"
+  )
   stbl::expect_pkg_error_classes(
     tib_vector(
       "x",

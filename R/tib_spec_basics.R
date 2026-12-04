@@ -412,14 +412,16 @@ tib_vector <- function(
 .stabilize_names_to <- function(.names_to, .values_to, .input_form, .call) {
   if (!is.null(.names_to)) {
     if (is.null(.values_to)) {
-      cli::cli_abort(
+      .tibblify_abort(
         "{.arg .names_to} can only be used if {.arg .values_to} is not {.code NULL}.",
+        c("tib", "names_to_without_values_to"),
         call = .call
       )
     }
     if (.input_form == "scalar_list") {
-      cli::cli_abort(
+      .tibblify_abort(
         '{.arg .names_to} can\'t be used for {.code .input_form = "scalar_list"}.',
+        c("tib", "names_to_scalar_list"),
         call = .call
       )
     }
@@ -429,8 +431,9 @@ tib_vector <- function(
       call = .call
     )
     if (.names_to == .values_to) {
-      cli::cli_abort(
+      .tibblify_abort(
         "{.arg .names_to} must be different from {.arg .values_to}.",
+        c("tib", "names_to_equals_values_to"),
         call = .call
       )
     }

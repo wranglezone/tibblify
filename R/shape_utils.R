@@ -25,14 +25,11 @@
 #' @keywords internal
 .check_object_list <- function(x, arg = caller_arg(x), call = caller_env()) {
   if (!.is_object_list(x)) {
-    cli::cli_abort(
+    .tibblify_abort(
       "{.arg {arg}} must be a list of objects.",
-      class = c(
-        "tibblify-error-not_object_list",
-        "tibblify-error",
-        "tibblify-condition"
-      ),
-      call = call
+      c("shape", "not_object_list"),
+      call = call,
+      message_env = current_env()
     )
   }
   invisible(x)
@@ -110,18 +107,15 @@
   ))
   ol_msg <- rlang::set_names(object_list_cnd, c("", object_list_bullets))
 
-  cli::cli_abort(
+  .tibblify_abort(
     c(
       "{.arg {arg}} is neither an object nor a list of objects.",
       o_msg,
       ol_msg
     ),
-    class = c(
-      "tibblify-error-untibblifiable_object",
-      "tibblify-error",
-      "tibblify-condition"
-    ),
-    call = call
+    c("shape", "untibblifiable_object"),
+    call = call,
+    message_env = current_env()
   )
 }
 

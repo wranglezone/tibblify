@@ -1,36 +1,63 @@
+# purrr wraps errors from nested fields, so the original is the parent.
+.signal_parent <- function(expr) {
+  rlang::cnd_signal(rlang::catch_cnd(expr, "error")$parent)
+}
+
 test_that("nice error when combining non-specs (#65)", {
   df_spec <- tspec_df(a = tib_int("a"))
-  expect_snapshot({
-    (expect_error(tspec_combine(df_spec, tib_int("a"))))
-  })
+  stbl::expect_pkg_error_snapshot(
+    tspec_combine(df_spec, tib_int("a")),
+    "tibblify",
+    "combine",
+    "non_tspec_element"
+  )
 })
 
 test_that("nice error for unknown spec type (#65)", {
   df_spec <- tspec_df(a = tib_int("a"))
   df_spec$type <- "unknown_type"
-  expect_snapshot({
-    (expect_error(tspec_combine(df_spec, df_spec)))
-  })
+  stbl::expect_pkg_error_snapshot(
+    tspec_combine(df_spec, df_spec),
+    "tibblify",
+    "internal",
+    "unknown_spec_type"
+  )
 })
 
 test_that("cannot combine different types of spec (#65)", {
   df_spec <- tspec_df(a = tib_int("a"))
   row_spec <- tspec_row(a = tib_int("a"))
   obj_spec <- tspec_object(a = tib_int("a"))
-  expect_snapshot({
-    (expect_error(tspec_combine(df_spec, row_spec)))
-    (expect_error(tspec_combine(df_spec, obj_spec)))
-    (expect_error(tspec_combine(row_spec, obj_spec)))
-  })
+  stbl::expect_pkg_error_classes(
+    tspec_combine(df_spec, row_spec),
+    "tibblify",
+    "combine",
+    "spec_types"
+  )
+  stbl::expect_pkg_error_classes(
+    tspec_combine(df_spec, obj_spec),
+    "tibblify",
+    "combine",
+    "spec_types"
+  )
+  stbl::expect_pkg_error_classes(
+    tspec_combine(row_spec, obj_spec),
+    "tibblify",
+    "combine",
+    "spec_types"
+  )
 })
 
 test_that("cannot combine different keys", {
-  expect_snapshot({
-    (expect_error(tspec_combine(
+  stbl::expect_pkg_error_classes(
+    .signal_parent(tspec_combine(
       tspec_df(tib_int("a")),
       tspec_df(a = tib_int("b"))
-    )))
-  })
+    )),
+    "tibblify",
+    "combine",
+    "keys"
+  )
 })
 
 test_that("can combine simple spec with itself (#65)", {
@@ -72,9 +99,12 @@ test_that("can combine required (#65)", {
 test_that("nice error for unknown tib type (#65)", {
   df_spec <- tspec_df(a = tib_int("a"))
   df_spec$fields$a$type <- "unknown_type"
-  expect_snapshot({
-    (expect_error(tspec_combine(df_spec, df_spec)))
-  })
+  stbl::expect_pkg_error_snapshot(
+    .signal_parent(tspec_combine(df_spec, df_spec)),
+    "tibblify",
+    "internal",
+    "unknown_tib_type"
+  )
 })
 
 test_that("can combine type (#65)", {
@@ -95,14 +125,37 @@ test_that("can combine type (#65)", {
   expect_equal(tspec_combine(spec_scalar, spec_vec, spec_variant), spec_variant)
   expect_equal(tspec_combine(spec_unspecified, tspec_row), tspec_row)
   expect_equal(tspec_combine(spec_unspecified, tspec_df), tspec_df)
-  expect_snapshot({
-    (expect_error(tspec_combine(tspec_row, spec_scalar)))
-    (expect_error(tspec_combine(tspec_row, spec_vec)))
-    (expect_error(tspec_combine(tspec_row, tspec_df)))
+  stbl::expect_pkg_error_classes(
+    .signal_parent(tspec_combine(tspec_row, spec_scalar)),
+    "tibblify",
+    "combine",
+    "tib_types"
+  )
+  stbl::expect_pkg_error_classes(
+    .signal_parent(tspec_combine(tspec_row, spec_vec)),
+    "tibblify",
+    "combine",
+    "tib_types"
+  )
+  stbl::expect_pkg_error_classes(
+    .signal_parent(tspec_combine(tspec_row, tspec_df)),
+    "tibblify",
+    "combine",
+    "tib_types"
+  )
 
-    (expect_error(tspec_combine(tspec_df, spec_scalar)))
-    (expect_error(tspec_combine(tspec_df, spec_vec)))
-  })
+  stbl::expect_pkg_error_classes(
+    .signal_parent(tspec_combine(tspec_df, spec_scalar)),
+    "tibblify",
+    "combine",
+    "tib_types"
+  )
+  stbl::expect_pkg_error_classes(
+    .signal_parent(tspec_combine(tspec_df, spec_vec)),
+    "tibblify",
+    "combine",
+    "tib_types"
+  )
 })
 
 test_that("can combine ptype (#65)", {
@@ -112,9 +165,12 @@ test_that("can combine ptype (#65)", {
   spec_chr <- tspec_df(a = tib_chr("a"))
   expect_equal(tspec_combine(spec_unspecified, spec_lgl), spec_lgl)
   expect_equal(tspec_combine(spec_unspecified, spec_lgl, spec_int), spec_int)
-  expect_snapshot({
-    (expect_error(tspec_combine(spec_int, spec_chr)))
-  })
+  stbl::expect_pkg_error_classes(
+    .signal_parent(tspec_combine(spec_int, spec_chr)),
+    "tibblify",
+    "combine",
+    "ptypes"
+  )
 })
 
 test_that("can't combine different defaults (#65)", {
@@ -122,10 +178,18 @@ test_that("can't combine different defaults (#65)", {
   spec_default1 <- tspec_df(a = tib_int("a", .fill = 1))
   spec_default2 <- tspec_df(a = tib_int("a", .fill = 2))
   expect_equal(tspec_combine(spec_default1, spec_default1), spec_default1)
-  expect_snapshot({
-    (expect_error(tspec_combine(spec_no_default, spec_default1)))
-    (expect_error(tspec_combine(spec_default1, spec_default2)))
-  })
+  stbl::expect_pkg_error_classes(
+    .signal_parent(tspec_combine(spec_no_default, spec_default1)),
+    "tibblify",
+    "combine",
+    "fill"
+  )
+  stbl::expect_pkg_error_classes(
+    .signal_parent(tspec_combine(spec_default1, spec_default2)),
+    "tibblify",
+    "combine",
+    "fill"
+  )
 
   spec_no_default_vec <- tspec_df(a = tib_int_vec("a"))
   spec_default1_vec <- tspec_df(a = tib_int_vec("a", .fill = 1))
@@ -134,10 +198,18 @@ test_that("can't combine different defaults (#65)", {
     tspec_combine(spec_default1_vec, spec_default1_vec),
     spec_default1_vec
   )
-  expect_snapshot({
-    (expect_error(tspec_combine(spec_no_default_vec, spec_default1_vec)))
-    (expect_error(tspec_combine(spec_default1_vec, spec_default2_vec)))
-  })
+  stbl::expect_pkg_error_classes(
+    .signal_parent(tspec_combine(spec_no_default_vec, spec_default1_vec)),
+    "tibblify",
+    "combine",
+    "fill"
+  )
+  stbl::expect_pkg_error_classes(
+    .signal_parent(tspec_combine(spec_default1_vec, spec_default2_vec)),
+    "tibblify",
+    "combine",
+    "fill"
+  )
 })
 
 test_that("can't combine different transforms (#65)", {
@@ -145,10 +217,18 @@ test_that("can't combine different transforms (#65)", {
   spec_f1 <- tspec_df(a = tib_int("a", .transform = ~.x))
   spec_f2 <- tspec_df(a = tib_int("a", .transform = ~ .x + 1))
   expect_equal(tspec_combine(spec_f1, spec_f1), spec_f1)
-  expect_snapshot({
-    (expect_error(tspec_combine(spec_no_f, spec_f1)))
-    (expect_error(tspec_combine(spec_f1, spec_f2)))
-  })
+  stbl::expect_pkg_error_classes(
+    .signal_parent(tspec_combine(spec_no_f, spec_f1)),
+    "tibblify",
+    "combine",
+    "transforms"
+  )
+  stbl::expect_pkg_error_classes(
+    .signal_parent(tspec_combine(spec_f1, spec_f2)),
+    "tibblify",
+    "combine",
+    "transforms"
+  )
 })
 
 test_that("can't combine different input forms", {
@@ -157,12 +237,30 @@ test_that("can't combine different input forms", {
   spec_vec_scalar <- tspec_df(a = tib_int_vec("a", .input_form = "scalar_list"))
   spec_vec_object <- tspec_df(a = tib_int_vec("a", .input_form = "object"))
   expect_equal(tspec_combine(spec_vec_object, spec_vec_object), spec_vec_object)
-  expect_snapshot({
-    (expect_error(tspec_combine(spec_vec, spec_vec_scalar)))
-    (expect_error(tspec_combine(spec_vec, spec_vec_object)))
-    (expect_error(tspec_combine(spec_vec_scalar, spec_vec_object)))
-    (expect_error(tspec_combine(spec_scalar, spec_vec_object)))
-  })
+  stbl::expect_pkg_error_classes(
+    .signal_parent(tspec_combine(spec_vec, spec_vec_scalar)),
+    "tibblify",
+    "combine",
+    "input_forms"
+  )
+  stbl::expect_pkg_error_classes(
+    .signal_parent(tspec_combine(spec_vec, spec_vec_object)),
+    "tibblify",
+    "combine",
+    "input_forms"
+  )
+  stbl::expect_pkg_error_classes(
+    .signal_parent(tspec_combine(spec_vec_scalar, spec_vec_object)),
+    "tibblify",
+    "combine",
+    "input_forms"
+  )
+  stbl::expect_pkg_error_classes(
+    .signal_parent(tspec_combine(spec_scalar, spec_vec_object)),
+    "tibblify",
+    "combine",
+    "input_form_scalar"
+  )
 })
 
 test_that("can't combine different names_to", {
@@ -171,10 +269,18 @@ test_that("can't combine different names_to", {
   spec1_df <- tspec_object(a = tib_df("a", .names_to = "name1"))
   spec2_df <- tspec_object(a = tib_df("a", .names_to = "name2"))
   expect_equal(tspec_combine(spec1, spec1), spec1)
-  expect_snapshot({
-    (expect_error(tspec_combine(spec1, spec2)))
-    (expect_error(tspec_combine(spec1_df, spec2_df)))
-  })
+  stbl::expect_pkg_error_classes(
+    tspec_combine(spec1, spec2),
+    "tibblify",
+    "combine",
+    "names_col"
+  )
+  stbl::expect_pkg_error_classes(
+    .signal_parent(tspec_combine(spec1_df, spec2_df)),
+    "tibblify",
+    "combine",
+    "names_col"
+  )
 })
 
 test_that("tspec_combine() errors if combined fields share a key (#139)", {
@@ -192,9 +298,8 @@ test_that("tspec_combine() checks keys of nested fields (#139)", {
   # purrr wraps errors from nested fields, so the original is the parent.
   spec1 <- tspec_df(r = tib_row("r", a = tib_int("x")))
   spec2 <- tspec_df(r = tib_row("r", b = tib_int("x")))
-  err <- rlang::catch_cnd(tspec_combine(spec1, spec2), "error")
   stbl::expect_pkg_error_classes(
-    err$parent,
+    .signal_parent(tspec_combine(spec1, spec2)),
     "tibblify",
     "spec",
     "duplicate_keys"
@@ -202,9 +307,8 @@ test_that("tspec_combine() checks keys of nested fields (#139)", {
 
   spec3 <- tspec_df(r = tib_df("r", a = tib_int("x")))
   spec4 <- tspec_df(r = tib_df("r", b = tib_int("x")))
-  err <- rlang::catch_cnd(tspec_combine(spec3, spec4), "error")
   stbl::expect_pkg_error_classes(
-    err$parent,
+    .signal_parent(tspec_combine(spec3, spec4)),
     "tibblify",
     "spec",
     "duplicate_keys"

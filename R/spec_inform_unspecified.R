@@ -21,7 +21,12 @@
       switch(
         unspecified,
         inform = cli::cli_inform(msg),
-        error = cli::cli_abort(msg, call = call)
+        error = .tibblify_abort(
+          msg,
+          c("spec", "unspecified"),
+          call = call,
+          message_env = current_env()
+        )
       )
     }
   }

@@ -11,7 +11,7 @@
 elements.}
 }
 \value{
-\code{NULL} (invisibly). Called for its side effect of throwing an error.
+Does not return; throws an error.
 }
 \description{
 Error for NULL in colmajor fields

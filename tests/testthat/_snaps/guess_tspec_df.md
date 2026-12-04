@@ -1,15 +1,16 @@
-# gives nice errors
+# guess_tspec_df gives nice errors
 
     Code
-      (expect_error(guess_tspec_df(list(a = 1))))
-    Output
-      <error/tibblify-error-not_object_list>
+      guess_tspec_df(list(a = 1))
+    Condition <tibblify-error-shape-not_object_list>
       Error in `guess_tspec_df()`:
       ! `list(a = 1)` must be a list of objects.
+
+---
+
     Code
-      (expect_error(guess_tspec_df(1:3)))
-    Output
-      <error/rlang_error>
+      guess_tspec_df(1:3)
+    Condition
       Error in `guess_tspec_df()`:
       ! `1:3` must be a list, not an integer vector.
 

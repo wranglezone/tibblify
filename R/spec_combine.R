@@ -66,7 +66,11 @@ tspec_combine <- function(..., .duplicate_keys = c("error", "warn", "allow")) {
     ))
   }
 
-  cli::cli_abort("Unknown spec type", .internal = TRUE)
+  .tibblify_abort(
+    "Unknown spec type",
+    c("internal", "unknown_spec_type"),
+    .internal = TRUE
+  )
 }
 
 # helpers ----------------------------------------------------------------------
@@ -96,12 +100,14 @@ tspec_combine <- function(..., .duplicate_keys = c("error", "warn", "allow")) {
   bad_idx <- purrr::detect_index(spec_list, ~ !.is_tspec(.x))
   if (bad_idx != 0) {
     cls1 <- class(spec_list[[bad_idx]])[[1]]
-    cli::cli_abort(
+    .tibblify_abort(
       c(
         "Every element of {.arg ...} must be a tibblify spec.",
         x = "Element {bad_idx} has class {.cls {cls1}}."
       ),
-      call = .call
+      c("combine", "non_tspec_element"),
+      call = .call,
+      message_env = current_env()
     )
   }
   spec_list
@@ -117,7 +123,12 @@ tspec_combine <- function(..., .duplicate_keys = c("error", "warn", "allow")) {
   type_locs <- vctrs::vec_unique_loc(types)
   if (length(type_locs) > 1) {
     type_infos <- .loc_name_helper(type_locs, types)
-    cli::cli_abort("Can't combine specs {type_infos}", call = .call)
+    .tibblify_abort(
+      "Can't combine specs {type_infos}",
+      c("combine", "spec_types"),
+      call = .call,
+      message_env = current_env()
+    )
   }
   types[[type_locs]]
 }
@@ -244,7 +255,12 @@ tspec_combine <- function(..., .duplicate_keys = c("error", "warn", "allow")) {
       transform,
       .call
     ),
-    cli::cli_abort("Unknown tib type", .internal = TRUE, call = .call)
+    .tibblify_abort(
+      "Unknown tib type",
+      c("internal", "unknown_tib_type"),
+      .internal = TRUE,
+      call = .call
+    )
   )
 }
 
@@ -309,7 +325,12 @@ tspec_combine <- function(..., .duplicate_keys = c("error", "warn", "allow")) {
 
   # TODO error message should include path...
   type_infos <- .loc_name_helper(locs, types)
-  cli::cli_abort("Can't combine tibs {type_infos}", call = .call)
+  .tibblify_abort(
+    "Can't combine tibs {type_infos}",
+    c("combine", "tib_types"),
+    call = .call,
+    message_env = current_env()
+  )
 }
 
 #' Combine keys from a list of tibs
@@ -325,7 +346,12 @@ tspec_combine <- function(..., .duplicate_keys = c("error", "warn", "allow")) {
   if (length(key_locs) > 1) {
     # TODO error message should mention spec path (or at least name)
     keys <- key_list[key_locs]
-    cli::cli_abort("Cannot combine tibs of different keys {keys}", call = .call)
+    .tibblify_abort(
+      "Cannot combine tibs of different keys {keys}",
+      c("combine", "keys"),
+      call = .call,
+      message_env = current_env()
+    )
   }
 
   key_list[[1]]
@@ -363,9 +389,11 @@ tspec_combine <- function(..., .duplicate_keys = c("error", "warn", "allow")) {
       x_type <- vctrs::vec_ptype_full(cnd$x)
       y_type <- vctrs::vec_ptype_full(cnd$y)
 
-      cli::cli_abort(
+      .tibblify_abort(
         "Can't combine tibs with ptype {x_arg} <{x_type}> and {y_arg} <{y_type}>.",
-        call = .call
+        c("combine", "ptypes"),
+        call = .call,
+        message_env = current_env()
       )
     }
   )
@@ -398,7 +426,12 @@ tspec_combine <- function(..., .duplicate_keys = c("error", "warn", "allow")) {
       # TODO better error message
       values <- .compat_map_chr(fill_list_cast, as_label)
       value_infos <- .loc_name_helper(fill_locs2, values)
-      cli::cli_abort("Can't combine fill {value_infos}", call = .call)
+      .tibblify_abort(
+        "Can't combine fill {value_infos}",
+        c("combine", "fill"),
+        call = .call,
+        message_env = current_env()
+      )
     }
 
     return(.cast_fill(fill_list_cast[[1]], ptype))
@@ -414,7 +447,12 @@ tspec_combine <- function(..., .duplicate_keys = c("error", "warn", "allow")) {
   fill_values <- fill_list[fill_locs]
   if (length(fill_locs) > 1) {
     # TODO better error message
-    cli::cli_abort("Cannot combine fill {fill_values}", call = .call)
+    .tibblify_abort(
+      "Cannot combine fill {fill_values}",
+      c("combine", "fill"),
+      call = .call,
+      message_env = current_env()
+    )
   }
 
   fill_value <- fill_values[[1]]
@@ -437,7 +475,11 @@ tspec_combine <- function(..., .duplicate_keys = c("error", "warn", "allow")) {
 
   if (length(transform_locs) > 1) {
     # TODO better error message
-    cli::cli_abort("Cannot combine different transforms", call = .call)
+    .tibblify_abort(
+      "Cannot combine different transforms",
+      c("combine", "transforms"),
+      call = .call
+    )
   }
 
   transform_list[[transform_locs]]
@@ -459,17 +501,21 @@ tspec_combine <- function(..., .duplicate_keys = c("error", "warn", "allow")) {
 
   if (length(input_form_locs) > 1) {
     input_form_infos <- .loc_name_helper(input_form_locs, input_forms)
-    cli::cli_abort(
+    .tibblify_abort(
       "Cannot combine input forms {input_form_infos}",
-      call = .call
+      c("combine", "input_forms"),
+      call = .call,
+      message_env = current_env()
     )
   }
 
   input_form <- input_forms[[input_form_locs]]
   if (any(types == "scalar") && input_form != "vector") {
-    cli::cli_abort(
+    .tibblify_abort(
       "Cannot combine input form {.val {input_form}} with {.code tib_scalar()}.",
-      call = .call
+      c("combine", "input_form_scalar"),
+      call = .call,
+      message_env = current_env()
     )
   }
 
@@ -494,7 +540,11 @@ tspec_combine <- function(..., .duplicate_keys = c("error", "warn", "allow")) {
 
   if (length(names_col_locs) > 1) {
     # TODO better error message
-    cli::cli_abort("Cannot combine different {.arg names_col}", call = .call)
+    .tibblify_abort(
+      "Cannot combine different {.arg names_col}",
+      c("combine", "names_col"),
+      call = .call
+    )
   }
 
   names_col[[names_col_locs]]

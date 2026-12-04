@@ -95,11 +95,12 @@
     "vector"
   } else {
     if (!other) {
-      cli::cli_abort(
+      .tibblify_abort(
         c(
           "Column {name} must be a dataframe, a list, or a vector.",
           x = "Column {name} has classes {.cls class(x)}."
         ),
+        c("internal", "unexpected_type"),
         .internal = TRUE
       )
     }
@@ -115,4 +116,36 @@
 .tib_ptype <- function(x) {
   ptype <- vctrs::vec_ptype(x)
   .cast_posixlt_ptype(ptype)
+}
+
+#' Stabilize the flag arguments shared by the `guess_tspec_*()` functions
+#'
+#' @inheritParams guess_tspec
+#' @inheritParams .shared-params
+#' @returns (`list`) A list with the stabilized logical scalars
+#'   `empty_list_unspecified`, `simplify_list`, and `inform_unspecified`.
+#' @keywords internal
+.stabilize_guess_flags <- function(
+  empty_list_unspecified,
+  simplify_list,
+  inform_unspecified,
+  call
+) {
+  list(
+    empty_list_unspecified = stbl::stabilize_lgl_scalar(
+      empty_list_unspecified,
+      allow_na = FALSE,
+      call = call
+    ),
+    simplify_list = stbl::stabilize_lgl_scalar(
+      simplify_list,
+      allow_na = FALSE,
+      call = call
+    ),
+    inform_unspecified = stbl::stabilize_lgl_scalar(
+      inform_unspecified,
+      allow_na = FALSE,
+      call = call
+    )
+  )
 }

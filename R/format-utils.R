@@ -150,7 +150,11 @@
 .name_exprs <- function(exprs, names, show_name) {
   # nocov start
   if (!length(names) || !length(exprs)) {
-    cli::cli_abort("Empty names or empty exprs", .internal = TRUE)
+    .tibblify_abort(
+      "Empty names or empty exprs",
+      c("internal", "empty_names"),
+      .internal = TRUE
+    )
   }
   # nocov end
   non_syn <- make.names(names) != names

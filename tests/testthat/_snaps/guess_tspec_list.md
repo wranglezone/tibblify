@@ -1,18 +1,16 @@
 # guess_tspec_list errors informatively for empty input
 
     Code
-      (expect_error(guess_tspec_list(list())))
-    Output
-      <error/rlang_error>
+      guess_tspec_list(list())
+    Condition <tibblify-error-guess-empty_input>
       Error in `guess_tspec_list()`:
       ! `list()` must not be empty.
 
 # guess_tspec_list errors informatively for bad objects
 
     Code
-      (expect_error(guess_tspec_list(list(a = 1, 1))))
-    Output
-      <error/tibblify-error-untibblifiable_object>
+      guess_tspec_list(list(a = 1, 1))
+    Condition <tibblify-error-shape-untibblifiable_object>
       Error in `guess_tspec_list()`:
       ! `list(a = 1, 1)` is neither an object nor a list of objects.
       An object
@@ -23,10 +21,12 @@
       x a data frame or
       v a list and
       x each element is `NULL` or an object.
+
+---
+
     Code
-      (expect_error(guess_tspec_list(list(a = 1, a = 1))))
-    Output
-      <error/tibblify-error-untibblifiable_object>
+      guess_tspec_list(list(a = 1, a = 1))
+    Condition <tibblify-error-shape-untibblifiable_object>
       Error in `guess_tspec_list()`:
       ! `list(a = 1, a = 1)` is neither an object nor a list of objects.
       An object

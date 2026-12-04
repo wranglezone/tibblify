@@ -10,25 +10,16 @@ guess_tspec_df <- function(
   arg = rlang::caller_arg(x)
 ) {
   rlang::check_dots_empty()
-  empty_list_unspecified <- stbl::stabilize_lgl_scalar(
+  flags <- .stabilize_guess_flags(
     empty_list_unspecified,
-    allow_na = FALSE,
-    call = call
-  )
-  simplify_list <- stbl::stabilize_lgl_scalar(
     simplify_list,
-    allow_na = FALSE,
-    call = call
-  )
-  inform_unspecified <- stbl::stabilize_lgl_scalar(
     inform_unspecified,
-    allow_na = FALSE,
-    call = call
+    call
   )
 
   if (is.data.frame(x)) {
     # TODO inform that `simplify_list` is not used for data frames
-    fields <- .imap_col_to_spec(x, empty_list_unspecified)
+    fields <- .imap_col_to_spec(x, flags$empty_list_unspecified)
     spec <- tspec_df(
       !!!fields
     )
@@ -37,12 +28,12 @@ guess_tspec_df <- function(
     .check_object_list(x, arg = arg, call = call)
     spec <- guess_tspec_object_list(
       x,
-      empty_list_unspecified = empty_list_unspecified,
-      simplify_list = simplify_list,
+      empty_list_unspecified = flags$empty_list_unspecified,
+      simplify_list = flags$simplify_list,
       call = call
     )
   }
-  return(.maybe_inform_unspecified(spec, inform_unspecified, call = call))
+  return(.maybe_inform_unspecified(spec, flags$inform_unspecified, call = call))
 }
 
 #' Convert a column to a tib field specification
@@ -141,8 +132,9 @@ guess_tspec_df <- function(
     ))
   }
 
-  cli::cli_abort(
-    "List columns that only consists of lists are not supported yet."
+  .tibblify_abort(
+    "List columns that only consists of lists are not supported yet.",
+    c("guess", "list_column_of_lists")
   )
 }
 

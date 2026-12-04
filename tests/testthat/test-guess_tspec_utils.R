@@ -88,9 +88,11 @@ test_that(".tib_type_of returns the correct type string", {
 })
 
 test_that(".tib_type_of errors for non-vector/list/df when other = FALSE", {
-  expect_error(
+  stbl::expect_pkg_error_classes(
     .tib_type_of(mean, "myfield", FALSE),
-    "Column myfield must be a dataframe, a list, or a vector"
+    "tibblify",
+    "internal",
+    "unexpected_type"
   )
 })
 
@@ -104,4 +106,36 @@ test_that(".tib_ptype returns the ptype of a vector", {
 test_that(".tib_ptype converts POSIXlt to POSIXct", {
   posixlt_val <- as.POSIXlt(vctrs::new_date(0))
   expect_equal(.tib_ptype(posixlt_val), vctrs::new_datetime(tzone = ""))
+})
+
+# .stabilize_guess_flags -------------------------------------------------------
+
+test_that(".stabilize_guess_flags() returns the flags (#262)", {
+  expect_equal(
+    .stabilize_guess_flags(TRUE, FALSE, TRUE, current_env()),
+    list(
+      empty_list_unspecified = TRUE,
+      simplify_list = FALSE,
+      inform_unspecified = TRUE
+    )
+  )
+})
+
+test_that(".stabilize_guess_flags() errors on invalid flags (#262)", {
+  stbl::expect_pkg_error_classes(
+    .stabilize_guess_flags("a", FALSE, FALSE, current_env()),
+    "stbl",
+    "incompatible_values",
+    "logical"
+  )
+  stbl::expect_pkg_error_classes(
+    .stabilize_guess_flags(TRUE, NA, FALSE, current_env()),
+    "stbl",
+    "bad_na"
+  )
+  stbl::expect_pkg_error_classes(
+    .stabilize_guess_flags(TRUE, FALSE, c(TRUE, FALSE), current_env()),
+    "stbl",
+    "non_scalar"
+  )
 })

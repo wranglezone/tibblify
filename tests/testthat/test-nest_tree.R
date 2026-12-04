@@ -5,31 +5,53 @@ test_that("nest_tree checks arguments (#163)", {
     parent = c(NA, 1L, 1L)
   )
 
-  expect_snapshot({
-    (expect_error(nest_tree(1L), class = "tibblify-error-invalid_data_frame"))
+  stbl::expect_pkg_error_classes(
+    nest_tree(1L),
+    "tibblify",
+    "nest_tree",
+    "invalid_data_frame"
+  )
+  stbl::expect_pkg_error_classes(
+    nest_tree(df, 1:2),
+    "tibblify",
+    "nest_tree",
+    "invalid_column_selection"
+  )
+  stbl::expect_pkg_error_classes(
+    nest_tree(df, id, parent_col = 1:2),
+    "tibblify",
+    "nest_tree",
+    "invalid_column_selection"
+  )
+  stbl::expect_pkg_error_classes(
+    nest_tree(df, id, parent_col = id),
+    "tibblify",
+    "arg",
+    "same_value"
+  )
+  stbl::expect_pkg_error_classes(
+    nest_tree(df, id, parent, children_to = "id"),
+    "tibblify",
+    "arg",
+    "same_value"
+  )
+  stbl::expect_pkg_error_classes(
+    nest_tree(df, id, parent, children_to = "parent"),
+    "tibblify",
+    "arg",
+    "same_value"
+  )
 
+  # errors from vctrs
+  expect_snapshot({
     (expect_error(
       nest_tree(df, "not-there"),
       class = "vctrs_error_subscript_oob"
     ))
     (expect_error(
-      nest_tree(df, 1:2),
-      class = "tibblify-error-invalid_column_selection"
-    ))
-
-    (expect_error(
       nest_tree(df, id, parent_col = "not-there"),
       class = "vctrs_error_subscript_oob"
     ))
-    (expect_error(
-      nest_tree(df, id, parent_col = 1:2),
-      class = "tibblify-error-invalid_column_selection"
-    ))
-    (expect_error(
-      nest_tree(df, id, parent_col = id),
-      class = "tibblify-error-args_same_value"
-    ))
-
     (expect_error(
       nest_tree(df, id, parent, children_to = 1L),
       class = "vctrs_error_cast"
@@ -37,14 +59,6 @@ test_that("nest_tree checks arguments (#163)", {
     (expect_error(
       nest_tree(df, id, parent, children_to = c("a", "b")),
       class = "vctrs_error_assert_size"
-    ))
-    (expect_error(
-      nest_tree(df, id, parent, children_to = "id"),
-      class = "tibblify-error-args_same_value"
-    ))
-    (expect_error(
-      nest_tree(df, id, parent, children_to = "parent"),
-      class = "tibblify-error-args_same_value"
     ))
   })
 })
@@ -57,9 +71,12 @@ test_that("nest_tree checks that ids are valid (#163)", {
     parent = c(NA, 1)
   )
 
-  expect_snapshot({
-    (expect_error(nest_tree(df, id, parent, children_to = "children")))
-  })
+  stbl::expect_pkg_error_classes(
+    nest_tree(df, id, parent, children_to = "children"),
+    "tibblify",
+    "nest_tree",
+    "missing_values"
+  )
 
   # duplicated ids
   df <- tibble::tibble(
@@ -68,9 +85,12 @@ test_that("nest_tree checks that ids are valid (#163)", {
     parent = c(NA, 1)
   )
 
-  expect_snapshot({
-    (expect_error(nest_tree(df, id, parent, children_to = "children")))
-  })
+  stbl::expect_pkg_error_classes(
+    nest_tree(df, id, parent, children_to = "children"),
+    "tibblify",
+    "nest_tree",
+    "duplicate_values"
+  )
 })
 
 test_that("nest_tree checks column ids and parents have compatible types (#163)", {
@@ -92,10 +112,18 @@ test_that("nest_tree errors if not all parent ids found (#163)", {
     parent = c(NA, 4L, 5L)
   )
 
-  expect_snapshot({
-    (expect_error(nest_tree(df, id, parent, children_to = "children")))
-    (expect_error(nest_tree(df[1:2, ], id, parent, children_to = "children")))
-  })
+  stbl::expect_pkg_error_classes(
+    nest_tree(df, id, parent, children_to = "children"),
+    "tibblify",
+    "nest_tree",
+    "missing_parent"
+  )
+  stbl::expect_pkg_error_classes(
+    nest_tree(df[1:2, ], id, parent, children_to = "children"),
+    "tibblify",
+    "nest_tree",
+    "missing_parent"
+  )
 })
 
 test_that("nest_tree errors if parent references to itself (#163)", {
@@ -105,9 +133,12 @@ test_that("nest_tree errors if parent references to itself (#163)", {
     parent = c(NA, 2)
   )
 
-  expect_snapshot({
-    (expect_error(nest_tree(df, id, parent, children_to = "children")))
-  })
+  stbl::expect_pkg_error_classes(
+    nest_tree(df, id, parent, children_to = "children"),
+    "tibblify",
+    "nest_tree",
+    "self_reference"
+  )
 })
 
 test_that("nest_tree errors if there are no root elements (#163)", {
@@ -117,9 +148,12 @@ test_that("nest_tree errors if there are no root elements (#163)", {
     parent = c(2, 1)
   )
 
-  expect_snapshot({
-    (expect_error(nest_tree(df, id, parent, children_to = "children")))
-  })
+  stbl::expect_pkg_error_classes(
+    nest_tree(df, id, parent, children_to = "children"),
+    "tibblify",
+    "nest_tree",
+    "no_root"
+  )
 })
 
 test_that("nest_tree errors if there are detached parts of the tree (#163)", {
@@ -129,12 +163,12 @@ test_that("nest_tree errors if there are detached parts of the tree (#163)", {
     parent = c(NA, 3, 2)
   )
 
-  expect_snapshot({
-    (expect_error(
-      nest_tree(df, id, parent, children_to = "children"),
-      class = "tibblify-error-detached_tree_parts"
-    ))
-  })
+  stbl::expect_pkg_error_classes(
+    nest_tree(df, id, parent, children_to = "children"),
+    "tibblify",
+    "nest_tree",
+    "detached_tree_parts"
+  )
 })
 
 test_that("nest_tree can nest (#163)", {

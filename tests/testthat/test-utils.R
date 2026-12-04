@@ -9,15 +9,16 @@ test_that(".check_list() errors for non-lists (#noissue)", {
 
 test_that(".check_list() errors for missing input (#noissue)", {
   expect_error(.check_list(1), "must be a list")
-  expect_error(.check_list(), "with no default")
+  stbl::expect_pkg_error_classes(.check_list(), "tibblify", "arg", "missing")
 })
 
 test_that(".check_arg_different() validates argument values (#noissue)", {
   expect_no_error(.check_arg_different(arg = 1, a = 2, b = 3))
-  expect_error(
+  stbl::expect_pkg_error_classes(
     .check_arg_different(arg = 1, a = 1),
-    "must be different",
-    class = "tibblify-error-args_same_value"
+    "tibblify",
+    "arg",
+    "same_value"
   )
 })
 
@@ -30,46 +31,79 @@ test_that(".path_to_string() formats root and nested paths (#noissue)", {
 })
 
 test_that("error helpers report contextual path information (#182)", {
-  expect_error(.stop_required(list(1L, list("a", "b"))), "required")
-  expect_error(.stop_scalar(list(0L, list("a")), 2), "must have size")
-  expect_error(.stop_duplicate_name(list(0L, list("a")), "nm"), "duplicated")
-  expect_error(.stop_empty_name(list(0L, list("a")), 0L), "empty name")
-  expect_error(.stop_names_is_null(list(0L, list("a"))), "is not named")
-  expect_error(
-    .stop_object_vector_names_is_null(list(0L, list("a"))),
-    "named list"
+  path <- list(0L, list("a"))
+  stbl::expect_pkg_error_classes(
+    .stop_required(list(1L, list("a", "b"))),
+    "tibblify",
+    "parse",
+    "required"
   )
-  expect_error(
-    .stop_vector_non_list_element(list(0L, list("a")), "object", 1),
-    "must be a list"
+  stbl::expect_pkg_error_classes(
+    .stop_scalar(path, 2),
+    "tibblify",
+    "parse",
+    "not_scalar"
   )
-  expect_error(
-    .stop_vector_wrong_size_element(
-      list(0L, list("a")),
-      "scalar_list",
-      list(1, 1:2, NULL)
-    ),
-    "is not a list of scalars"
+  stbl::expect_pkg_error_classes(
+    .stop_duplicate_name(path, "nm"),
+    "tibblify",
+    "parse",
+    "duplicate_name"
   )
-  expect_error(
-    .stop_vector_wrong_size_element(
-      list(0L, list("a")),
-      "object",
-      list(1, 1:2, NULL)
-    ),
-    "is not an object"
+  stbl::expect_pkg_error_classes(
+    .stop_empty_name(path, 0L),
+    "tibblify",
+    "parse",
+    "empty_name"
   )
-  expect_error(.stop_colmajor_null(list(0L, list("a"))), "must not be")
-  expect_error(
-    .stop_colmajor_wrong_size_element(
-      list(0L, list("a")),
-      1,
-      list(0L, list("b")),
-      2
-    ),
-    "same size"
+  stbl::expect_pkg_error_classes(
+    .stop_names_is_null(path),
+    "tibblify",
+    "parse",
+    "names_is_null"
   )
-  expect_error(.stop_non_list_element(list(0L, list("a")), 1), "must be a list")
+  stbl::expect_pkg_error_classes(
+    .stop_object_vector_names_is_null(path),
+    "tibblify",
+    "parse",
+    "object_vector_names_is_null"
+  )
+  stbl::expect_pkg_error_classes(
+    .stop_vector_non_list_element(path, "object", 1),
+    "tibblify",
+    "parse",
+    "vector_non_list_element"
+  )
+  stbl::expect_pkg_error_classes(
+    .stop_vector_wrong_size_element(path, "scalar_list", list(1, 1:2, NULL)),
+    "tibblify",
+    "parse",
+    "vector_wrong_size_element"
+  )
+  stbl::expect_pkg_error_classes(
+    .stop_vector_wrong_size_element(path, "object", list(1, 1:2, NULL)),
+    "tibblify",
+    "parse",
+    "vector_wrong_size_element"
+  )
+  stbl::expect_pkg_error_classes(
+    .stop_colmajor_null(path),
+    "tibblify",
+    "parse",
+    "colmajor_null"
+  )
+  stbl::expect_pkg_error_classes(
+    .stop_colmajor_wrong_size_element(path, 1, list(0L, list("b")), 2),
+    "tibblify",
+    "parse",
+    "colmajor_wrong_size"
+  )
+  stbl::expect_pkg_error_classes(
+    .stop_non_list_element(path, 1),
+    "tibblify",
+    "parse",
+    "non_list_element"
+  )
 })
 
 test_that(".vec_flatten() simplifie lists (#noissue)", {
@@ -86,16 +120,20 @@ test_that(".compat_map_chr() maps to character vectors (#noissue)", {
 test_that(".with_indexed_errors() rethrows purrr indexed errors (#noissue)", {
   ok <- .with_indexed_errors(
     purrr::map(1:2, \(x) x + 1),
-    "bad at {cnd$location}"
+    "bad at {cnd$location}",
+    c("parse", "problem")
   )
   expect_identical(ok, list(2, 3))
 
-  expect_error(
+  stbl::expect_pkg_error_classes(
     .with_indexed_errors(
       purrr::map(1:2, \(x) if (x == 2) rlang::abort("boom") else x),
-      "bad at {cnd$location}"
+      "bad at {cnd$location}",
+      c("parse", "problem")
     ),
-    "bad at 2"
+    "tibblify",
+    "parse",
+    "problem"
   )
 })
 

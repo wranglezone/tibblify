@@ -1,8 +1,16 @@
 test_that("tibblify spec argument is checked", {
-  expect_snapshot({
-    (expect_error(tibblify(list(), "x")))
-    (expect_error(tibblify(list(), tib_int("x"))))
-  })
+  stbl::expect_pkg_error_classes(
+    tibblify(list(), "x"),
+    "tibblify",
+    "tspec",
+    "non_tspec"
+  )
+  stbl::expect_pkg_error_classes(
+    tibblify(list(), tib_int("x")),
+    "tibblify",
+    "tspec",
+    "non_tspec"
+  )
 })
 
 test_that("tibblify guesses spec by default", {
@@ -20,120 +28,220 @@ test_that("tibblify guesses spec by default", {
 test_that("tibblify checks object names", {
   spec <- tspec_object(x = tib_int("x", .required = FALSE))
 
-  expect_snapshot({
-    # no names
-    (expect_error(tibblify(list(1, 2), spec)))
+  # no names
+  stbl::expect_pkg_error_classes(
+    tibblify(list(1, 2), spec),
+    "tibblify",
+    "parse",
+    "names_is_null"
+  )
 
-    # partial names
-    (expect_error(tibblify(list(x = 1, 2), spec)))
-    (expect_error(tibblify(list(1, x = 2), spec)))
-    (expect_error(tibblify(list(z = 1, y = 2, 3, a = 4), spec)))
+  # partial names
+  stbl::expect_pkg_error_classes(
+    tibblify(list(x = 1, 2), spec),
+    "tibblify",
+    "parse",
+    "empty_name"
+  )
+  stbl::expect_pkg_error_classes(
+    tibblify(list(1, x = 2), spec),
+    "tibblify",
+    "parse",
+    "empty_name"
+  )
+  stbl::expect_pkg_error_classes(
+    tibblify(list(z = 1, y = 2, 3, a = 4), spec),
+    "tibblify",
+    "parse",
+    "empty_name"
+  )
 
-    # `NA` name
-    (expect_error(tibblify(rlang::set_names(list(1, 2), c("x", NA)), spec)))
+  # `NA` name
+  stbl::expect_pkg_error_classes(
+    tibblify(rlang::set_names(list(1, 2), c("x", NA)), spec),
+    "tibblify",
+    "parse",
+    "empty_name"
+  )
 
-    # duplicate name
-    (expect_error(tibblify(list(x = 1, x = 2), spec)))
-  })
+  # duplicate name
+  stbl::expect_pkg_error_classes(
+    tibblify(list(x = 1, x = 2), spec),
+    "tibblify",
+    "parse",
+    "duplicate_name"
+  )
 
   spec2 <- tspec_object(
     tib_row("row", tib_int("x"), .required = FALSE)
   )
 
-  expect_snapshot({
-    # no names
-    (expect_error(tibblify(list(row = list(1, 2)), spec2)))
+  # no names
+  stbl::expect_pkg_error_classes(
+    tibblify(list(row = list(1, 2)), spec2),
+    "tibblify",
+    "parse",
+    "names_is_null"
+  )
 
-    # partial names
-    (expect_error(tibblify(list(row = list(x = 1, 2)), spec2)))
-    (expect_error(tibblify(list(row = list(1, x = 2)), spec2)))
-    (expect_error(tibblify(list(row = list(z = 1, y = 2, 3, a = 4)), spec2)))
+  # partial names
+  stbl::expect_pkg_error_classes(
+    tibblify(list(row = list(x = 1, 2)), spec2),
+    "tibblify",
+    "parse",
+    "empty_name"
+  )
+  stbl::expect_pkg_error_classes(
+    tibblify(list(row = list(1, x = 2)), spec2),
+    "tibblify",
+    "parse",
+    "empty_name"
+  )
+  stbl::expect_pkg_error_classes(
+    tibblify(list(row = list(z = 1, y = 2, 3, a = 4)), spec2),
+    "tibblify",
+    "parse",
+    "empty_name"
+  )
 
-    # `NA` name
-    (expect_error(tibblify(
+  # `NA` name
+  stbl::expect_pkg_error_classes(
+    tibblify(
       list(row = rlang::set_names(list(1, 2), c("x", NA))),
       spec2
-    )))
+    ),
+    "tibblify",
+    "parse",
+    "empty_name"
+  )
 
-    # duplicate name
-    (expect_error(tibblify(list(row = list(x = 1, x = 2)), spec2)))
-  })
+  # duplicate name
+  stbl::expect_pkg_error_classes(
+    tibblify(list(row = list(x = 1, x = 2)), spec2),
+    "tibblify",
+    "parse",
+    "duplicate_name"
+  )
 })
 
 test_that("tibblify errors if required fields are absent", {
   dtt <- vctrs::new_datetime(1)
-  expect_snapshot({
-    (expect_error(tib(list(a = 1), tib_lgl("x"))))
-    (expect_error(tib(list(a = 1), tib_scalar("x", dtt))))
-  })
-  expect_snapshot({
-    (expect_error(tib(list(a = 1), tib_lgl_vec("x"))))
-    (expect_error(tib(list(a = 1), tib_vector("x", dtt))))
-  })
+  stbl::expect_pkg_error_classes(
+    tib(list(a = 1), tib_lgl("x")),
+    "tibblify",
+    "parse",
+    "required"
+  )
+  stbl::expect_pkg_error_classes(
+    tib(list(a = 1), tib_scalar("x", dtt)),
+    "tibblify",
+    "parse",
+    "required"
+  )
+  stbl::expect_pkg_error_classes(
+    tib(list(a = 1), tib_lgl_vec("x")),
+    "tibblify",
+    "parse",
+    "required"
+  )
+  stbl::expect_pkg_error_classes(
+    tib(list(a = 1), tib_vector("x", dtt)),
+    "tibblify",
+    "parse",
+    "required"
+  )
 })
 
 test_that("tibblify errors if type is bad", {
-  expect_snapshot((expect_error(tib(list(x = "a"), tib_lgl_vec("x")))))
-  expect_snapshot({
-    (expect_error(tib(list(x = "a"), tib_lgl("x"))))
-  })
+  stbl::expect_pkg_error_classes(
+    tib(list(x = "a"), tib_lgl_vec("x")),
+    "tibblify",
+    "parse",
+    "problem"
+  )
+  stbl::expect_pkg_error_classes(
+    tib(list(x = "a"), tib_lgl("x")),
+    "tibblify",
+    "parse",
+    "problem"
+  )
 })
 
 test_that("tibblify errors if size is bad", {
   dtt <- vctrs::new_datetime(1)
-  expect_snapshot({
-    (expect_error(tib(list(x = c(TRUE, TRUE)), tib_lgl("x"))))
-    (expect_error(tib(list(x = c(dtt, dtt)), tib_scalar("x", dtt))))
-  })
+  stbl::expect_pkg_error_classes(
+    tib(list(x = c(TRUE, TRUE)), tib_lgl("x")),
+    "tibblify",
+    "parse",
+    "not_scalar"
+  )
+  stbl::expect_pkg_error_classes(
+    tib(list(x = c(dtt, dtt)), tib_scalar("x", dtt)),
+    "tibblify",
+    "parse",
+    "not_scalar"
+  )
 })
 
 test_that("tibblify errors if colmajor field is NULL (#noissue)", {
   spec <- tspec_df(.input_form = "colmajor", tib_int("x"), tib_int("y"))
-  expect_error(
+  stbl::expect_pkg_error_classes(
     tibblify(list(x = NULL, y = 1:2), spec),
-    "must not be"
+    "tibblify",
+    "parse",
+    "colmajor_null"
   )
 })
 
 test_that("tibblify errors if colmajor fields have different sizes (#noissue)", {
   spec <- tspec_df(.input_form = "colmajor", tib_int("x"), tib_int("y"))
-  expect_error(
+  stbl::expect_pkg_error_classes(
     tibblify(list(x = 1:2, y = 1:3), spec),
-    "same size"
+    "tibblify",
+    "parse",
+    "colmajor_wrong_size"
   )
 })
 
 test_that("tibblify errors if required colmajor nested field is absent (#182)", {
   spec <- tspec_df(.input_form = "colmajor", tib_row("row", tib_int("a")))
-  expect_error(
+  stbl::expect_pkg_error_classes(
     tibblify(list(row = list(b = 1:2)), spec),
-    "Field a is required but does not exist"
+    "tibblify",
+    "parse",
+    "required"
   )
 })
 
 test_that("tibblify errors if colmajor list-typed field is not a list (#noissue)", {
-  expect_error(
+  stbl::expect_pkg_error_classes(
     tibblify(
       list(x = 1L),
       tspec_df(.input_form = "colmajor", tib_int_vec("x"))
     ),
-    "must be a list"
+    "tibblify",
+    "parse",
+    "non_list_element"
   )
 })
 
 test_that("tibblify errors if colmajor input is not a list (#noissue)", {
   spec <- tspec_df(.input_form = "colmajor", tib_int("x"))
-  expect_error(
+  stbl::expect_pkg_error_classes(
     tibblify(1L, spec),
-    "must be a list"
+    "tibblify",
+    "parse",
+    "non_list_element"
   )
 })
 
 test_that("tibblify errors if colmajor input is unnamed (#noissue)", {
   spec <- tspec_df(.input_form = "colmajor", tib_int("x"))
-  expect_error(
+  stbl::expect_pkg_error_classes(
     tibblify(list(1:2), spec),
-    "not named"
+    "tibblify",
+    "parse",
+    "names_is_null"
   )
 })
 
@@ -275,12 +383,14 @@ test_that("colmajor specs with nothing to parse give zero rows (#182, #383)", {
     tibblify(list(other = 1:3), spec),
     tibble(a = integer())
   )
-  expect_error(
+  stbl::expect_pkg_error_classes(
     tibblify(
       list(other = 1:3),
       tspec_df(.input_form = "colmajor", tib_int("a"))
     ),
-    "Field a is required but does not exist"
+    "tibblify",
+    "parse",
+    "required"
   )
 })
 
@@ -918,25 +1028,42 @@ test_that("tibblify: tib_vector can parse scalar list", {
   )
 
   # checks that input is a list
-  expect_snapshot({
-    (expect_error(tib(list(x = 1), spec)))
-  })
+  stbl::expect_pkg_error_classes(
+    tib(list(x = 1), spec),
+    "tibblify",
+    "parse",
+    "vector_non_list_element"
+  )
 
   # each element must have size 1
-  expect_snapshot({
-    (expect_error(tib(list(x = list(1, 1:2)), spec)))
-    (expect_error(tib(list(x = list(integer())), spec)))
-  })
+  stbl::expect_pkg_error_classes(
+    tib(list(x = list(1, 1:2)), spec),
+    "tibblify",
+    "parse",
+    "vector_wrong_size_element"
+  )
+  stbl::expect_pkg_error_classes(
+    tib(list(x = list(integer())), spec),
+    "tibblify",
+    "parse",
+    "vector_wrong_size_element"
+  )
 
   # each element must have size 1 also after encountering a NULL
-  expect_snapshot({
-    (expect_error(tib(list(x = list(NULL, 1, 1:2)), spec)))
-  })
+  stbl::expect_pkg_error_classes(
+    tib(list(x = list(NULL, 1, 1:2)), spec),
+    "tibblify",
+    "parse",
+    "vector_wrong_size_element"
+  )
 
   # each element must have the correct type
-  expect_snapshot({
-    (expect_error(tib(list(x = list(1, "a")), spec)))
-  })
+  stbl::expect_pkg_error_classes(
+    tib(list(x = list(1, "a")), spec),
+    "tibblify",
+    "parse",
+    "problem"
+  )
 })
 
 test_that("tibblify: tib_vector can parse object", {
@@ -946,8 +1073,11 @@ test_that("tibblify: tib_vector can parse object", {
     tibble(x = vctrs::list_of(c(1L, NA, 3L)))
   )
 
-  expect_snapshot(
-    (expect_error(tib(list(x = list(1, 2)), spec)))
+  stbl::expect_pkg_error_classes(
+    tib(list(x = list(1, 2)), spec),
+    "tibblify",
+    "parse",
+    "object_vector_names_is_null"
   )
 
   # partial or duplicate names are not checked (#103)
@@ -962,14 +1092,20 @@ test_that("tibblify: tib_vector can parse object", {
   )
 
   # must be a list
-  expect_snapshot({
-    (expect_error(tib(list(x = 1), spec)))
-  })
+  stbl::expect_pkg_error_classes(
+    tib(list(x = 1), spec),
+    "tibblify",
+    "parse",
+    "vector_non_list_element"
+  )
 
   # each element must have size 1
-  expect_snapshot({
-    (expect_error(tib(list(x = list(a = 1, b = 1:2)), spec)))
-  })
+  stbl::expect_pkg_error_classes(
+    tib(list(x = list(a = 1, b = 1:2)), spec),
+    "tibblify",
+    "parse",
+    "vector_wrong_size_element"
+  )
 })
 
 test_that("tibblify: tib_vector creates tibble with names_to", {
@@ -1047,11 +1183,14 @@ test_that("tib_variant tibblifies (#231)", {
   )
 
   # errors if required but absent
-  expect_snapshot(
-    (expect_error(tibblify(
+  stbl::expect_pkg_error_classes(
+    tibblify(
       list(list(x = TRUE), list(zzz = 1)),
       tspec_df(x = tib_variant("x"))
-    )))
+    ),
+    "tibblify",
+    "parse",
+    "required"
   )
 
   # fallback default works
@@ -1116,14 +1255,17 @@ test_that("tib_row tibblifies", {
   )
 
   # errors if required but absent
-  expect_snapshot(
-    (expect_error(tibblify(
+  stbl::expect_pkg_error_classes(
+    tibblify(
       list(
         list(x = list(a = TRUE)),
         list()
       ),
       tspec_df(x = tib_row("x", a = tib_lgl("a")))
-    )))
+    ),
+    "tibblify",
+    "parse",
+    "required"
   )
 
   # fallback default works
@@ -1182,8 +1324,8 @@ test_that("tib_df tibblifies", {
   )
 
   # errors if required but absent
-  expect_snapshot({
-    (expect_error(tibblify(
+  stbl::expect_pkg_error_classes(
+    tibblify(
       list(
         list(
           x = list(
@@ -1194,10 +1336,15 @@ test_that("tib_df tibblifies", {
         list(a = 1)
       ),
       tspec_df(x = tib_df("x", a = tib_lgl("a")))
-    )))
+    ),
+    "tibblify",
+    "parse",
+    "required"
+  )
 
-    # correct path `[[1]]$x[[2]]$a`
-    (expect_error(tibblify(
+  # correct path `[[1]]$x[[2]]$a`
+  stbl::expect_pkg_error_classes(
+    tibblify(
       list(
         list(
           x = list(
@@ -1207,8 +1354,11 @@ test_that("tib_df tibblifies", {
         )
       ),
       tspec_df(x = tib_df("x", a = tib_lgl("a")))
-    )))
-  })
+    ),
+    "tibblify",
+    "parse",
+    "required"
+  )
 
   # fallback default works
   expect_equal(
@@ -1563,8 +1713,18 @@ test_that("friendlier coercion: lossless dbl/lgl atomic mismatches (#330)", {
 })
 
 test_that("tolerant_vec_cast: unsupported coercions produce errors (#330, #340)", {
-  expect_error(tibblify(list(list(x = 1 + 0i)), tspec_df(tib_lgl("x"))))
-  expect_error(tibblify(list(list(x = 1 + 1i)), tspec_df(tib_dbl("x"))))
+  stbl::expect_pkg_error_classes(
+    tibblify(list(list(x = 1 + 0i)), tspec_df(tib_lgl("x"))),
+    "tibblify",
+    "parse",
+    "problem"
+  )
+  stbl::expect_pkg_error_classes(
+    tibblify(list(list(x = 1 + 1i)), tspec_df(tib_dbl("x"))),
+    "tibblify",
+    "parse",
+    "problem"
+  )
   expect_identical(
     tibblify(list(list(x = 1 + 0i)), tspec_df(tib_dbl("x"))),
     tibble(x = 1)
@@ -1594,10 +1754,17 @@ test_that("friendlier coercion: invalid values to fct error (#340)", {
   fct_ptype <- factor(levels = c("a", "b", "c"))
   spec <- tspec_df(tib_scalar("x", fct_ptype))
 
-  expect_error(tibblify(list(list(x = "z")), spec), class = "tibblify_error")
-  expect_error(
+  stbl::expect_pkg_error_classes(
+    tibblify(list(list(x = "z")), spec),
+    "tibblify",
+    "parse",
+    "problem"
+  )
+  stbl::expect_pkg_error_classes(
     tibblify(list(list(x = list("z"))), spec),
-    class = "tibblify_error"
+    "tibblify",
+    "parse",
+    "problem"
   )
 })
 

@@ -18,7 +18,7 @@ mismatch errors.}
 \item{size_exp}{(\code{integer(1)}) The expected size of a field.}
 }
 \value{
-\code{NULL} (invisibly). Called for its side effect of throwing an error.
+Does not return; throws an error.
 }
 \description{
 Error for inconsistent colmajor field sizes
