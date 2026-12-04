@@ -8,6 +8,7 @@ Wrap indexed purrr errors with context
 .with_indexed_errors(
   expr,
   message,
+  subclass,
   error_call = caller_env(),
   env = caller_env()
 )
@@ -23,6 +24,11 @@ Wrap indexed purrr errors with context
 - message:
 
   (`character`) A cli message template.
+
+- subclass:
+
+  (`character`) Class(es) to assign to the error. Will be prefixed by
+  "tibblify-error-".
 
 - error_call:
 

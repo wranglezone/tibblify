@@ -47,6 +47,7 @@
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">.with_indexed_errors</span><span class="op">(</span></span>
 <span>  <span class="va">expr</span>,</span>
 <span>  <span class="va">message</span>,</span>
+<span>  <span class="va">subclass</span>,</span>
 <span>  error_call <span class="op">=</span> <span class="fu">caller_env</span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  env <span class="op">=</span> <span class="fu">caller_env</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -63,6 +64,11 @@ wrapped.</p></dd>
 
 <dt id="arg-message">message<a class="anchor" aria-label="anchor" href="#arg-message"></a></dt>
 <dd><p>(<code>character</code>) A cli message template.</p></dd>
+
+
+<dt id="arg-subclass">subclass<a class="anchor" aria-label="anchor" href="#arg-subclass"></a></dt>
+<dd><p>(<code>character</code>) Class(es) to assign to the error. Will be
+prefixed by "tibblify-error-".</p></dd>
 
 
 <dt id="arg-error-call">error_call<a class="anchor" aria-label="anchor" href="#arg-error-call"></a></dt>
