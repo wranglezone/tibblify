@@ -166,9 +166,11 @@ unnest_tree <- function(
   call = caller_env()
 ) {
   if (col_name %in% colnames(x)) {
-    cli::cli_abort(
+    .tibblify_abort(
       "{.arg {col_arg}} must not be a column in {.arg {x_arg}}.",
-      call = call
+      c("unnest_tree", "column_exists"),
+      call = call,
+      message_env = current_env()
     )
   }
   return(x)
@@ -316,6 +318,7 @@ unnest_tree <- function(
       .unclass_list_of(child, child_col, call = NULL)
     }),
     message = "In child {cnd$location}.",
+    subclass = c("unnest_tree", "child"),
     error_call = call
   )
   vctrs::list_unchop(children, error_call = call)

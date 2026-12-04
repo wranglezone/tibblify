@@ -158,8 +158,11 @@ test_that("recursive: works", {
 
   x2 <- x
   x2[[1]]$children[[2]]$children[[1]]$id <- "does not work"
-  expect_snapshot(
-    (expect_error(tibblify(x2, spec)))
+  stbl::expect_pkg_error_classes(
+    tibblify(x2, spec),
+    "tibblify",
+    "parse",
+    "problem"
   )
 })
 

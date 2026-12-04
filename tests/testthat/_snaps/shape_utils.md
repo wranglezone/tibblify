@@ -2,7 +2,7 @@
 
     Code
       .abort_not_tibblifiable(letters)
-    Condition <tibblify-error-untibblifiable_object>
+    Condition <tibblify-error-shape-untibblifiable_object>
       Error:
       ! `letters` is neither an object nor a list of objects.
       An object
@@ -18,7 +18,7 @@
 
     Code
       .abort_not_tibblifiable(list(1, 2, 3))
-    Condition <tibblify-error-untibblifiable_object>
+    Condition <tibblify-error-shape-untibblifiable_object>
       Error:
       ! `list(1, 2, 3)` is neither an object nor a list of objects.
       An object
@@ -34,7 +34,7 @@
 
     Code
       .abort_not_tibblifiable(list(a = 1, a = 2))
-    Condition <tibblify-error-untibblifiable_object>
+    Condition <tibblify-error-shape-untibblifiable_object>
       Error:
       ! `list(a = 1, a = 2)` is neither an object nor a list of objects.
       An object
@@ -50,7 +50,7 @@
 
     Code
       .abort_not_tibblifiable(list(list(a = 1), letters))
-    Condition <tibblify-error-untibblifiable_object>
+    Condition <tibblify-error-shape-untibblifiable_object>
       Error:
       ! `list(list(a = 1), letters)` is neither an object nor a list of objects.
       An object

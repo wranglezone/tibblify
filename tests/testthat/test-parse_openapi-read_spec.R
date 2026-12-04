@@ -42,9 +42,11 @@ test_that(".read_spec() can read character (non-file) specs", {
 })
 
 test_that("OpenAPI version < 3 throws an informative error", {
-  expect_error(
+  stbl::expect_pkg_error_classes(
     .read_spec(list()),
-    "OpenAPI versions before 3 are not supported"
+    "tibblify",
+    "openapi",
+    "unsupported_version"
   )
   # But not for schemas.
   expect_no_error(

@@ -15,7 +15,7 @@
 
     Code
       .spec_inform_unspecified(spec, "error")
-    Condition
+    Condition <tibblify-error-spec-unspecified>
       Error:
       ! The spec contains 6 unspecified fields:
       * 1un

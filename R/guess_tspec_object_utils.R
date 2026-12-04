@@ -125,7 +125,10 @@
     ))
   }
   if (ptype_type == "df") {
-    cli::cli_abort("A list of dataframes is not yet supported.")
+    .tibblify_abort(
+      "A list of dataframes is not yet supported.",
+      c("guess", "list_of_data_frames")
+    )
   }
 
   # every element is a list or NULL at this point

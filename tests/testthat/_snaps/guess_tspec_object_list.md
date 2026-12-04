@@ -1,3 +1,11 @@
+# guess_tspec_object_list errors informatively list of non-objects
+
+    Code
+      guess_tspec_object_list(list(letters))
+    Condition <tibblify-error-shape-not_object_list>
+      Error in `guess_tspec_object_list()`:
+      ! `list(letters)` must be a list of objects.
+
 # guess_tspec_object_list can guess spec for discog
 
     Code

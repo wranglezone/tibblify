@@ -61,10 +61,11 @@ nest_tree <- function(x, id_col, parent_col, children_to) {
 #' @keywords internal
 .check_is_df <- function(x, x_arg = caller_arg(x), call = caller_env()) {
   if (!is.data.frame(x)) {
-    cli::cli_abort(
+    .tibblify_abort(
       "{.arg {x_arg}} must be a data frame.",
-      class = c("tibblify-error-invalid_data_frame", "tibblify-error"),
-      call = call
+      c("nest_tree", "invalid_data_frame"),
+      call = call,
+      message_env = current_env()
     )
   }
   x
@@ -195,12 +196,14 @@ nest_tree <- function(x, id_col, parent_col, children_to) {
   if (any(self_reference, na.rm = TRUE)) {
     self_reference_loc <- which(self_reference)
     n <- length(self_reference_loc)
-    cli::cli_abort(
+    .tibblify_abort(
       c(
         "An element must not be its own parent",
         i = "{qty(n)}Element{?s} {self_reference_loc} {qty(n)}refer{?s/} to {?itself/themselves} as parent."
       ),
-      call = call
+      c("nest_tree", "self_reference"),
+      call = call,
+      message_env = current_env()
     )
   }
   return(parent_ids)
@@ -215,11 +218,12 @@ nest_tree <- function(x, id_col, parent_col, children_to) {
 .check_parent_id_missing <- function(parent_ids, ids, call = caller_env()) {
   parent_na <- vctrs::vec_detect_missing(parent_ids)
   if (!any(parent_na) && !vctrs::vec_is_empty(parent_ids)) {
-    cli::cli_abort(
+    .tibblify_abort(
       c(
         "There must be root elements.",
         i = "A root element is an elements whose parent id is missing."
       ),
+      c("nest_tree", "no_root"),
       call = call
     )
   }
@@ -227,12 +231,14 @@ nest_tree <- function(x, id_col, parent_col, children_to) {
   if (any(missing_parents)) {
     missing_parent_ids <- vctrs::vec_slice(parent_ids, missing_parents)
     n <- sum(missing_parents)
-    cli::cli_abort(
+    .tibblify_abort(
       c(
         "The parent of each element must be found.",
         i = "The parent {qty(n)} id{?s} {.value {missing_parent_ids}} {qty(n)}{?is/are} not found."
       ),
-      call = call
+      c("nest_tree", "missing_parent"),
+      call = call,
+      message_env = current_env()
     )
   }
   return(parent_ids)
@@ -254,10 +260,11 @@ nest_tree <- function(x, id_col, parent_col, children_to) {
     error_call = call
   )
   if (length(col) != 1L) {
-    cli::cli_abort(
+    .tibblify_abort(
       "{.arg {col_arg}} must select 1 column, not {length(col)}.",
-      class = c("tibblify-error-invalid_column_selection", "tibblify-error"),
-      call = call
+      c("nest_tree", "invalid_column_selection"),
+      call = call,
+      message_env = current_env()
     )
   }
   nm <- colnames(x)[[col]]
@@ -284,12 +291,14 @@ nest_tree <- function(x, id_col, parent_col, children_to) {
     incomplete <- vctrs::vec_detect_missing(x)
     incomplete_loc <- which(incomplete)
     n <- length(incomplete_loc)
-    cli::cli_abort(
+    .tibblify_abort(
       c(
         "Each value of column {.field {x_arg}} must be non-missing.",
         i = "{qty(n)}Element{?s} {incomplete_loc} {qty(n)}{?is/are} missing."
       ),
-      call = call
+      c("nest_tree", "missing_values"),
+      call = call,
+      message_env = current_env()
     )
   }
   return(x)
@@ -304,12 +313,14 @@ nest_tree <- function(x, id_col, parent_col, children_to) {
   if (vctrs::vec_duplicate_any(x)) {
     duplicated_flag <- vctrs::vec_duplicate_detect(x)
     duplicated_loc <- which(duplicated_flag)
-    cli::cli_abort(
+    .tibblify_abort(
       c(
         "Each value of column {.field {x_arg}} must be unique.",
         i = "The elements at locations {duplicated_loc} are duplicated."
       ),
-      call = call
+      c("nest_tree", "duplicate_values"),
+      call = call,
+      message_env = current_env()
     )
   }
   return(x)
@@ -434,13 +445,14 @@ nest_tree <- function(x, id_col, parent_col, children_to) {
   if (any(na_lvls)) {
     not_found_loc <- which(na_lvls)
     n <- length(not_found_loc)
-    cli::cli_abort(
+    .tibblify_abort(
       c(
         "Each element must be connected to a root element.",
         i = "The {qty(n)}element{?s} {not_found_loc} {qty(n)}{?is/are} not connected."
       ),
+      c("nest_tree", "detached_tree_parts"),
       call = call,
-      class = c("tibblify-error-detached_tree_parts", "tibblify-error")
+      message_env = current_env()
     )
   }
   lvls

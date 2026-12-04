@@ -5,29 +5,75 @@ test_that("unnest_tree checks arguments (#163)", {
     children = list()
   )
 
-  expect_snapshot({
-    (expect_error(unnest_tree(1L)))
+  stbl::expect_pkg_error_classes(
+    unnest_tree(1L),
+    "tibblify",
+    "nest_tree",
+    "invalid_data_frame"
+  )
+  stbl::expect_pkg_error_classes(
+    unnest_tree(df, id_col = 1:2),
+    "tibblify",
+    "nest_tree",
+    "invalid_column_selection"
+  )
+  stbl::expect_pkg_error_classes(
+    unnest_tree(df, children, children),
+    "tibblify",
+    "arg",
+    "same_value"
+  )
+  stbl::expect_pkg_error_classes(
+    unnest_tree(df, id, children, level_to = "id"),
+    "tibblify",
+    "unnest_tree",
+    "column_exists"
+  )
+  stbl::expect_pkg_error_classes(
+    unnest_tree(df, id, children, parent_to = "level"),
+    "tibblify",
+    "arg",
+    "same_value"
+  )
+  stbl::expect_pkg_error_classes(
+    unnest_tree(df, id, children, parent_to = "id"),
+    "tibblify",
+    "unnest_tree",
+    "column_exists"
+  )
+  stbl::expect_pkg_error_classes(
+    unnest_tree(df, id, children, ancestors_to = "level"),
+    "tibblify",
+    "arg",
+    "same_value"
+  )
+  stbl::expect_pkg_error_classes(
+    unnest_tree(df, id, children, ancestors_to = "parent"),
+    "tibblify",
+    "arg",
+    "same_value"
+  )
+  stbl::expect_pkg_error_classes(
+    unnest_tree(df, id, children, ancestors_to = "id"),
+    "tibblify",
+    "unnest_tree",
+    "column_exists"
+  )
 
+  # errors from other packages
+  expect_snapshot({
     (expect_error(unnest_tree(df, id_col = "not-there")))
-    (expect_error(unnest_tree(df, id_col = 1:2)))
 
     (expect_error(unnest_tree(df, id_col, children = "not-there")))
     (expect_error(unnest_tree(df, id_col, children = 1:2)))
 
-    (expect_error(unnest_tree(df, children, children)))
     (expect_error(unnest_tree(df, id, children, level_to = 1L)))
-    (expect_error(unnest_tree(df, id, children, level_to = "id")))
     (expect_error(unnest_tree(df, id, children, level_to = c("a", "b"))))
 
-    (expect_error(unnest_tree(df, id, children, parent_to = "level")))
     (expect_error(unnest_tree(df, id, children, parent_to = 1L)))
-    (expect_error(unnest_tree(df, id, children, parent_to = "id")))
     (expect_error(unnest_tree(df, id, children, parent_to = c("a", "b"))))
 
-    (expect_error(unnest_tree(df, id, children, ancestors_to = "level")))
-    (expect_error(unnest_tree(df, id, children, ancestors_to = "parent")))
     (expect_error(unnest_tree(df, id, children, ancestors_to = 1L)))
-    (expect_error(unnest_tree(df, id, children, ancestors_to = "id")))
     (expect_error(unnest_tree(df, id, children, ancestors_to = c("a", "b"))))
   })
 })
@@ -42,10 +88,14 @@ test_that("unnest_tree checks child col type (#163)", {
   df2 <- df
   df2$children <- list(1L)
 
-  expect_snapshot({
-    (expect_error(unnest_tree(df, id, children)))
-    (expect_error(unnest_tree(df2, id, children)))
-  })
+  # error from another package
+  expect_snapshot((expect_error(unnest_tree(df, id, children))))
+  stbl::expect_pkg_error_classes(
+    unnest_tree(df2, id, children),
+    "tibblify",
+    "unnest_tree",
+    "child"
+  )
 
   df <- tibble::tibble(
     id = 1,
@@ -53,9 +103,12 @@ test_that("unnest_tree checks child col type (#163)", {
     children = list(1L)
   )
 
-  expect_snapshot({
-    (expect_error(unnest_tree(df, id, children)))
-  })
+  stbl::expect_pkg_error_classes(
+    unnest_tree(df, id, children),
+    "tibblify",
+    "unnest_tree",
+    "child"
+  )
 })
 
 test_that("unnest_tree can unnest (#163)", {
@@ -268,8 +321,16 @@ test_that("unnest_tree checks ids (#163)", {
   df_na <- df_duplicated
   df_na$children[[1]]$id <- NA
 
-  expect_snapshot({
-    (expect_error(unnest_tree(df_duplicated, id, children)))
-    (expect_error(unnest_tree(df_na, id, children)))
-  })
+  stbl::expect_pkg_error_classes(
+    unnest_tree(df_duplicated, id, children),
+    "tibblify",
+    "nest_tree",
+    "duplicate_values"
+  )
+  stbl::expect_pkg_error_classes(
+    unnest_tree(df_na, id, children),
+    "tibblify",
+    "nest_tree",
+    "missing_values"
+  )
 })

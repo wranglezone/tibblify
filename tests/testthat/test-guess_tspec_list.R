@@ -1,16 +1,27 @@
 test_that("guess_tspec_list errors informatively for empty input", {
-  expect_snapshot({
-    (expect_error(guess_tspec_list(list())))
-  })
+  stbl::expect_pkg_error_snapshot(
+    guess_tspec_list(list()),
+    "tibblify",
+    "guess",
+    "empty_input"
+  )
 })
 
 test_that("guess_tspec_list errors informatively for bad objects", {
-  expect_snapshot({
-    # not fully named
-    (expect_error(guess_tspec_list(list(a = 1, 1))))
-    # not unique names
-    (expect_error(guess_tspec_list(list(a = 1, a = 1))))
-  })
+  # not fully named
+  stbl::expect_pkg_error_snapshot(
+    guess_tspec_list(list(a = 1, 1)),
+    "tibblify",
+    "shape",
+    "untibblifiable_object"
+  )
+  # not unique names
+  stbl::expect_pkg_error_snapshot(
+    guess_tspec_list(list(a = 1, a = 1)),
+    "tibblify",
+    "shape",
+    "untibblifiable_object"
+  )
 })
 
 test_that("guess_tspec_list dispatches appropriately", {

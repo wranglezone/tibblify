@@ -86,8 +86,9 @@ tspec_df <- function(
     .duplicate_keys = .duplicate_keys
   )
   if (!is.null(.names_to) && .names_to %in% names(out$fields)) {
-    cli::cli_abort(
-      "The column name of {.arg .names_to} is already specified in {.arg ...}."
+    .tibblify_abort(
+      "The column name of {.arg .names_to} is already specified in {.arg ...}.",
+      c("tspec", "names_to_conflict")
     )
   }
 
@@ -219,8 +220,9 @@ tspec_recursive <- function(
 .check_names_to <- function(.names_to, .input_form, .call = caller_env()) {
   if (!is.null(.names_to)) {
     if (.input_form == "colmajor") {
-      cli::cli_abort(
+      .tibblify_abort(
         'Can\'t use {.arg .names_to} with {.code .input_form = "colmajor"}.',
+        c("tspec", "names_to_colmajor"),
         call = .call
       )
     }
@@ -286,9 +288,11 @@ tspec_recursive <- function(
       name <- paste0("..", i)
     }
     friendly_type <- obj_type_friendly(.fields[[i]])
-    cli::cli_abort(
+    .tibblify_abort(
       "{.field {name}} must be a tib collector, not {friendly_type}.",
-      call = .error_call
+      c("tspec", "non_collector"),
+      call = .error_call,
+      message_env = current_env()
     )
   }
 
@@ -447,12 +451,14 @@ tspec_recursive <- function(
       function(field) {
         key <- field$key
         if (!rlang::is_string(key)) {
-          cli::cli_abort(
+          .tibblify_abort(
             c(
               "{.arg key} must be a single string to infer name.",
               x = "{.arg key} has length {length(key)}."
             ),
-            call = NULL
+            c("tspec", "auto_name_key"),
+            call = NULL,
+            message_env = current_env()
           )
         }
 
@@ -460,6 +466,7 @@ tspec_recursive <- function(
       }
     ),
     message = "In field {cnd$location}.",
+    subclass = c("tspec", "auto_name"),
     error_call = .error_call
   )
   field_nms[unnamed] <- auto_nms

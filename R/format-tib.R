@@ -486,8 +486,9 @@ format.tib_recursive <- function(
     canonical_default <- vctrs::vec_init(x$ptype)
   } else {
     # nocov start
-    cli::cli_abort(
+    .tibblify_abort(
       "{.arg x} has unexpected type {.cls class(x)}.",
+      c("internal", "unexpected_type"),
       .internal = TRUE
     )
     # nocov end

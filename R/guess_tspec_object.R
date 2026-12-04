@@ -9,20 +9,11 @@ guess_tspec_object <- function(
   call = rlang::current_call()
 ) {
   rlang::check_dots_empty()
-  empty_list_unspecified <- stbl::stabilize_lgl_scalar(
+  flags <- .stabilize_guess_flags(
     empty_list_unspecified,
-    allow_na = FALSE,
-    call = call
-  )
-  simplify_list <- stbl::stabilize_lgl_scalar(
     simplify_list,
-    allow_na = FALSE,
-    call = call
-  )
-  inform_unspecified <- stbl::stabilize_lgl_scalar(
     inform_unspecified,
-    allow_na = FALSE,
-    call = call
+    call
   )
   .check_not_df(x, call)
   .check_list(x)
@@ -33,13 +24,13 @@ guess_tspec_object <- function(
 
   fields <- .imap_guess_object_field_spec(
     x,
-    empty_list_unspecified,
-    simplify_list
+    flags$empty_list_unspecified,
+    flags$simplify_list
   )
   spec <- tspec_object(
     !!!fields
   )
-  return(.maybe_inform_unspecified(spec, inform_unspecified, call = call))
+  return(.maybe_inform_unspecified(spec, flags$inform_unspecified, call = call))
 }
 
 #' Abort if `x` is a data frame
@@ -49,12 +40,14 @@ guess_tspec_object <- function(
 #' @keywords internal
 .check_not_df <- function(x, call) {
   if (is.data.frame(x)) {
-    cli::cli_abort(
+    .tibblify_abort(
       c(
         "{.arg x} must not be a dataframe.",
         i = "Did you want to use {.fn guess_tspec_df} instead?"
       ),
-      call = call
+      c("guess", "data_frame"),
+      call = call,
+      message_env = current_env()
     )
   }
   return(invisible(x))
@@ -93,8 +86,9 @@ guess_tspec_object <- function(
 
   if (value_type != "list") {
     # nocov start
-    cli::cli_abort(
+    .tibblify_abort(
       "{.fn .tib_type_of} returned an unexpected type",
+      c("internal", "unexpected_type"),
       .internal = TRUE
     )
     # nocov end
@@ -217,7 +211,12 @@ guess_tspec_object <- function(
 #' @keywords internal
 .check_named <- function(x, call) {
   if (!rlang::is_named2(x)) {
-    cli::cli_abort("{.arg x} must be fully named.", call = call)
+    .tibblify_abort(
+      "{.arg x} must be fully named.",
+      c("guess", "unnamed_object"),
+      call = call,
+      message_env = current_env()
+    )
   }
   return(invisible(x))
 }
@@ -229,7 +228,12 @@ guess_tspec_object <- function(
 #' @keywords internal
 .check_names_not_duplicated <- function(x, call) {
   if (vctrs::vec_duplicate_any(names(x))) {
-    cli::cli_abort("Names of {.arg x} must be unique.", call = call)
+    .tibblify_abort(
+      "Names of {.arg x} must be unique.",
+      c("guess", "duplicate_names"),
+      call = call,
+      message_env = current_env()
+    )
   }
   return(invisible(x))
 }

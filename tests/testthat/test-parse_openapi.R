@@ -101,7 +101,12 @@ test_that("response objects with links error informatively", {
       )
     )
   )
-  expect_error(parse_openapi_spec(spec), "do not yet support")
+  # The tibblify error is wrapped by purrr's indexed error(s).
+  err <- rlang::catch_cnd(parse_openapi_spec(spec), "error")
+  expect_true(rlang::cnd_inherits(
+    err,
+    "tibblify-error-openapi-unsupported_links"
+  ))
 })
 
 # openapi_resolve_reference() edge cases ----------------------------------
@@ -153,7 +158,9 @@ test_that("openapi_resolve_reference() errors on $ref not starting with '#'", {
       )
     )
   )
-  expect_error(parse_openapi_spec(spec), "does not start with")
+  # The tibblify error is wrapped by purrr's indexed error(s).
+  err <- rlang::catch_cnd(parse_openapi_spec(spec), "error")
+  expect_true(rlang::cnd_inherits(err, "tibblify-error-internal-invalid_ref"))
 })
 
 test_that("openapi_resolve_reference() errors when the referenced schema is NULL", {
@@ -180,7 +187,9 @@ test_that("openapi_resolve_reference() errors when the referenced schema is NULL
       )
     )
   )
-  expect_error(parse_openapi_spec(spec), "No schema found for reference")
+  # The tibblify error is wrapped by purrr's indexed error(s).
+  err <- rlang::catch_cnd(parse_openapi_spec(spec), "error")
+  expect_true(rlang::cnd_inherits(err, "tibblify-error-openapi-missing_schema"))
 })
 
 # schema_to_tspec() edge cases --------------------------------------------
@@ -281,7 +290,12 @@ test_that("parse_schema() errors on unsupported types", {
       weird = list(type = "unsupported_type")
     )
   )
-  expect_error(parse_openapi_schema(schema), "Unsupported type")
+  # The tibblify error is wrapped by purrr's indexed error(s).
+  err <- rlang::catch_cnd(parse_openapi_schema(schema), "error")
+  expect_true(rlang::cnd_inherits(
+    err,
+    "tibblify-error-openapi-unsupported_type"
+  ))
 })
 
 test_that("parse_schema() falls back to tib_variant for incompatible oneOf scalar types", {

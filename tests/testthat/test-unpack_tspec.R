@@ -100,13 +100,18 @@ test_that("only unpack field in `fields` (#165)", {
     )
   )
 
-  expect_snapshot({
-    (expect_error(unpack_tspec(spec, fields = "not-there")))
-    (expect_error(unpack_tspec(
-      spec,
-      fields = c("not-there", "also-not-there")
-    )))
-  })
+  stbl::expect_pkg_error_classes(
+    unpack_tspec(spec, fields = "not-there"),
+    "tibblify",
+    "unpack_tspec",
+    "missing_field"
+  )
+  stbl::expect_pkg_error_classes(
+    unpack_tspec(spec, fields = c("not-there", "also-not-there")),
+    "tibblify",
+    "unpack_tspec",
+    "missing_field"
+  )
 
   # works together with `recurse`
   spec <- tspec_df(
@@ -142,11 +147,14 @@ test_that("names are repaired (#165)", {
     )
   )
 
-  expect_snapshot({
-    # `minimal` isn't supported
-    (expect_error(unpack_tspec(spec, names_repair = "minimal")))
-    (expect_error(unpack_tspec(spec, names_repair = "check_unique")))
-  })
+  # `minimal` isn't supported
+  expect_snapshot((expect_error(unpack_tspec(spec, names_repair = "minimal"))))
+  stbl::expect_pkg_error_classes(
+    unpack_tspec(spec, names_repair = "check_unique"),
+    "tibblify",
+    "unpack_tspec",
+    "field"
+  )
 })
 
 test_that("names are cleaned (#165, #166)", {

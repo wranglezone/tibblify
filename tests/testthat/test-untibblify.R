@@ -167,9 +167,14 @@ test_that(".apply_spec_renaming() errors on nested key", {
     ),
     class = "tspec_df"
   )
-  expect_snapshot({
-    (expect_error(untibblify(tibble(x = 1), spec)))
-  })
+  # the error is wrapped by purrr
+  err <- rlang::catch_cnd(untibblify(tibble(x = 1), spec), "error")
+  stbl::expect_pkg_error_classes(
+    rlang::cnd_signal(err$parent),
+    "tibblify",
+    "untibblify",
+    "nested_key"
+  )
 })
 
 test_that(".apply_spec_renaming() errors on non-character key", {
@@ -177,20 +182,36 @@ test_that(".apply_spec_renaming() errors on non-character key", {
     list(fields = list(x = structure(list(key = 1L), class = "tib_collector"))),
     class = "tspec_df"
   )
-  expect_snapshot({
-    (expect_error(untibblify(tibble(x = 1), spec)))
-  })
+  # the error is wrapped by purrr
+  err <- rlang::catch_cnd(untibblify(tibble(x = 1), spec), "error")
+  stbl::expect_pkg_error_classes(
+    rlang::cnd_signal(err$parent),
+    "tibblify",
+    "untibblify",
+    "non_character_key"
+  )
 })
 
 test_that("untibblify checks input (#49)", {
-  expect_snapshot({
-    (expect_error(untibblify(1:3)))
-    (expect_error(untibblify(new_rational(1, 1:3))))
-  })
+  stbl::expect_pkg_error_classes(
+    untibblify(1:3),
+    "tibblify",
+    "untibblify",
+    "non_list"
+  )
+  stbl::expect_pkg_error_classes(
+    untibblify(new_rational(1, 1:3)),
+    "tibblify",
+    "untibblify",
+    "non_list"
+  )
 })
 
 test_that(".check_key_length_1() errors on zero-length key", {
-  expect_snapshot({
-    (expect_error(.check_key_length_1(key = character(0))))
-  })
+  stbl::expect_pkg_error_classes(
+    .check_key_length_1(key = character(0)),
+    "tibblify",
+    "untibblify",
+    "empty_key"
+  )
 })

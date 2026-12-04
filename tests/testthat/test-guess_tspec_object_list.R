@@ -107,13 +107,11 @@ test_that("can guess object_list of length one (#50)", {
 })
 
 test_that("guess_tspec_object_list errors informatively list of non-objects", {
-  expect_error(
-    {
-      guess_tspec_object_list(
-        list(letters)
-      )
-    },
-    class = "tibblify-error-not_object_list"
+  stbl::expect_pkg_error_snapshot(
+    guess_tspec_object_list(list(letters)),
+    "tibblify",
+    "shape",
+    "not_object_list"
   )
 })
 

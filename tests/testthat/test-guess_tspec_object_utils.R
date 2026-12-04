@@ -205,14 +205,16 @@ test_that(".guess_object_list_field_spec returns tib_scalar/tib_vector for vecto
 })
 
 test_that(".guess_object_list_field_spec errors for a list of dataframes", {
-  expect_error(
+  stbl::expect_pkg_error_classes(
     .guess_object_list_field_spec(
       list(data.frame(a = 1L), data.frame(a = 2L)),
       "x",
       FALSE,
       FALSE
     ),
-    "A list of dataframes is not yet supported"
+    "tibblify",
+    "guess",
+    "list_of_data_frames"
   )
 })
 

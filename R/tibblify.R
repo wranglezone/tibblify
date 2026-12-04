@@ -70,10 +70,7 @@ tibblify <- function(x, spec = NULL, unspecified = NULL) {
     unspecified <- unspecified %||% "list"
   }
 
-  if (!.is_tspec(spec)) {
-    friendly_type <- obj_type_friendly(spec)
-    cli::cli_abort("{.arg spec} must be a tibblify spec, not {friendly_type}.")
-  }
+  .check_tspec(spec)
 
   spec_org <- spec <- .spec_prep_unspecified(spec, unspecified)
   spec <- .spec_prep(spec)
@@ -102,16 +99,18 @@ tibblify <- function(x, spec = NULL, unspecified = NULL) {
   rlang::try_fetch(
     .tibblify_impl(x, spec, path),
     error = function(cnd) {
-      if (inherits(cnd, "tibblify_error")) {
+      if (inherits(cnd, "tibblify-error")) {
         cnd$call <- call
         rlang::cnd_signal(cnd)
       }
 
       path_str <- .path_to_string(path)
-      .tibblify_abort_old(
+      .tibblify_abort(
         "Problem while tibblifying {.arg {path_str}}",
+        c("parse", "problem"),
         parent = cnd,
-        call = call
+        call = call,
+        message_env = current_env()
       )
     }
   )

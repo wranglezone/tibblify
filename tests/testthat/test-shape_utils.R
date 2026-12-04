@@ -44,20 +44,23 @@ test_that(".is_object_list() works", {
 })
 
 test_that(".check_object_list() checks that x is a list of objects", {
-  expect_error(
+  stbl::expect_pkg_error_classes(
     .check_object_list(structure(list(x = 1), class = "dummy")),
-    "must be a list of objects",
-    class = "tibblify-error-not_object_list"
+    "tibblify",
+    "shape",
+    "not_object_list"
   )
-  expect_error(
+  stbl::expect_pkg_error_classes(
     .check_object_list(list(structure(list(x = 1), class = "dummy"))),
-    "must be a list of objects",
-    class = "tibblify-error-not_object_list"
+    "tibblify",
+    "shape",
+    "not_object_list"
   )
-  expect_error(
+  stbl::expect_pkg_error_classes(
     .check_object_list(list(x = 1)),
-    "must be a list of objects",
-    class = "tibblify-error-not_object_list"
+    "tibblify",
+    "shape",
+    "not_object_list"
   )
   expect_equal(
     .check_object_list(list(list(x = 1), NULL)),
@@ -117,21 +120,25 @@ test_that(".abort_not_tibblifiable throws informative errors", {
   stbl::expect_pkg_error_snapshot(
     .abort_not_tibblifiable(letters),
     package = "tibblify",
+    "shape",
     "untibblifiable_object"
   )
   stbl::expect_pkg_error_snapshot(
     .abort_not_tibblifiable(list(1, 2, 3)),
     package = "tibblify",
+    "shape",
     "untibblifiable_object"
   )
   stbl::expect_pkg_error_snapshot(
     .abort_not_tibblifiable(list(a = 1, a = 2)),
     package = "tibblify",
+    "shape",
     "untibblifiable_object"
   )
   stbl::expect_pkg_error_snapshot(
     .abort_not_tibblifiable(list(list(a = 1), letters)),
     package = "tibblify",
+    "shape",
     "untibblifiable_object"
   )
 })

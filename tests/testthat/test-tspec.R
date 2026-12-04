@@ -6,10 +6,18 @@ test_that("tspec_df errors on invalid names", {
 })
 
 test_that("tspec_df errors if element is not a tib collector", {
-  expect_snapshot({
-    (expect_error(tspec_df(1)))
-    (expect_error(tspec_df(x = tib_int("x"), y = "a")))
-  })
+  stbl::expect_pkg_error_classes(
+    tspec_df(1),
+    "tibblify",
+    "tspec",
+    "non_collector"
+  )
+  stbl::expect_pkg_error_classes(
+    tspec_df(x = tib_int("x"), y = "a"),
+    "tibblify",
+    "tspec",
+    "non_collector"
+  )
 })
 
 test_that("tspec_df can infer name from key", {
@@ -20,12 +28,15 @@ test_that("tspec_df can infer name from key", {
     tspec_df(x = tib_row("x", a = tib_int("a")))
   )
 
-  expect_snapshot({
-    (expect_error(tspec_df(tib_int(c("a", "b")))))
+  stbl::expect_pkg_error_classes(
+    tspec_df(tib_int(c("a", "b"))),
+    "tibblify",
+    "tspec",
+    "auto_name"
+  )
 
-    # auto name creates duplicated name
-    (expect_error(tspec_df(y = tib_int("x"), tib_int("y"))))
-  })
+  # auto name creates duplicated name
+  expect_snapshot((expect_error(tspec_df(y = tib_int("x"), tib_int("y")))))
 })
 
 test_that("tspec_df errors on invalid `.names_to` (#380)", {
@@ -43,13 +54,21 @@ test_that("tspec_df errors on invalid `.names_to` (#380)", {
 })
 
 test_that("tspec_df errors if `.names_to` column name is not unique", {
-  expect_snapshot((expect_error(tspec_df(x = tib_int("x"), .names_to = "x"))))
+  stbl::expect_pkg_error_classes(
+    tspec_df(x = tib_int("x"), .names_to = "x"),
+    "tibblify",
+    "tspec",
+    "names_to_conflict"
+  )
 })
 
 test_that("tspec_df errors if `.names_to` is used with colmajor", {
-  expect_snapshot({
-    (expect_error(tspec_df(.names_to = "x", .input_form = "colmajor")))
-  })
+  stbl::expect_pkg_error_classes(
+    tspec_df(.names_to = "x", .input_form = "colmajor"),
+    "tibblify",
+    "tspec",
+    "names_to_colmajor"
+  )
 })
 
 test_that("empty dots create empty list", {

@@ -101,30 +101,6 @@
       i If this object comes from a package, please report this error to the package author.
       i Read our FAQ about creating vector types (`?vctrs::howto_faq_fix_scalar_type_error`) to learn more.
 
----
-
-    Code
-      (expect_error(tib_vector("x", integer(), .input_form = "scalar_list",
-      .values_to = "val", .names_to = "name")))
-    Output
-      <error/rlang_error>
-      Error in `tib_vector()`:
-      ! `.names_to` can't be used for `.input_form = "scalar_list"`.
-    Code
-      (expect_error(tib_vector("x", integer(), .input_form = "object", .names_to = "name"))
-      )
-    Output
-      <error/rlang_error>
-      Error in `tib_vector()`:
-      ! `.names_to` can only be used if `.values_to` is not `NULL`.
-    Code
-      (expect_error(tib_vector("x", integer(), .input_form = "object", .values_to = "val",
-      .names_to = "val")))
-    Output
-      <error/rlang_error>
-      Error in `tib_vector()`:
-      ! `.names_to` must be different from `.values_to`.
-
 # .fill coercion still errors when not losslessly coercible (#337, #340)
 
     Code

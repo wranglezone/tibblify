@@ -141,6 +141,7 @@ unpack_tspec <- function(
       }
     ),
     message = "In field {.field {cnd$name}}.",
+    subclass = c("unpack_tspec", "field"),
     error_call = .call
   )
 }
@@ -159,12 +160,14 @@ unpack_tspec <- function(
   if (rlang::is_empty(missing_fields)) {
     return(fields)
   }
-  cli::cli_abort(
+  .tibblify_abort(
     c(
       "Can't unpack fields that don't exist.",
       "Field{?s} {.field {missing_fields}} {?doesn/don}'t exist."
     ),
-    call = .call
+    c("unpack_tspec", "missing_field"),
+    call = .call,
+    message_env = current_env()
   )
 }
 

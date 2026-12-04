@@ -311,8 +311,9 @@ parse_openapi_schema <- function(file) {
   }
   # FIXME links
   if (!rlang::is_empty(parsed_response$links)) {
-    cli::cli_abort(
-      "We do not yet support {.field links} in OpenAPI response objects."
+    .tibblify_abort(
+      "We do not yet support {.field links} in OpenAPI response objects.",
+      c("openapi", "unsupported_links")
     )
   }
   parsed_response$content <- .parse_media_type_objects(
@@ -536,7 +537,7 @@ parse_openapi_schema <- function(file) {
     boolean = return(tib_lgl(name, .required = FALSE)),
     number = return(tib_dbl(name, .required = FALSE)),
     variant = return(tib_variant(name, .required = FALSE)),
-    cli::cli_abort("Unsupported type")
+    .tibblify_abort("Unsupported type", c("openapi", "unsupported_type"))
   )
 }
 
@@ -712,8 +713,9 @@ parse_openapi_schema <- function(file) {
     ref_parts <- gsub("~1", "/", ref_parts)
     ref_parts <- utils::URLdecode(ref_parts)
     if (ref_parts[[1]] != "#") {
-      cli::cli_abort(
+      .tibblify_abort(
         "{.field ref} does not start with {.value #}",
+        c("internal", "invalid_ref"),
         .internal = TRUE
       )
     }
@@ -729,7 +731,10 @@ parse_openapi_schema <- function(file) {
     schema <- purrr::chuck(openapi_spec, !!!ref_parts[-1])
 
     if (is.null(schema)) {
-      cli::cli_abort("No schema found for reference {.value {ref}}")
+      .tibblify_abort(
+        "No schema found for reference {.value {ref}}",
+        c("openapi", "missing_schema")
+      )
     }
     schema <- .openapi_resolve_reference(schema, openapi_spec)
   }

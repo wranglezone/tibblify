@@ -10,29 +10,20 @@ guess_tspec_object_list <- function(
   call = current_call()
 ) {
   rlang::check_dots_empty()
-  empty_list_unspecified <- stbl::stabilize_lgl_scalar(
+  flags <- .stabilize_guess_flags(
     empty_list_unspecified,
-    allow_na = FALSE,
-    call = call
-  )
-  simplify_list <- stbl::stabilize_lgl_scalar(
     simplify_list,
-    allow_na = FALSE,
-    call = call
-  )
-  inform_unspecified <- stbl::stabilize_lgl_scalar(
     inform_unspecified,
-    allow_na = FALSE,
-    call = call
+    call
   )
   .check_list(x, arg = arg, call = call)
   .check_object_list(x, arg = arg, call = call)
 
   spec <- .guess_object_field_spec_expand_fields_df(
     x,
-    empty_list_unspecified,
-    simplify_list,
+    flags$empty_list_unspecified,
+    flags$simplify_list,
     tib_fn = tspec_df
   )
-  return(.maybe_inform_unspecified(spec, inform_unspecified, call = call))
+  return(.maybe_inform_unspecified(spec, flags$inform_unspecified, call = call))
 }

@@ -102,7 +102,10 @@
 .check_openapi_version <- function(openapi_spec) {
   version <- openapi_spec$openapi
   if (is.null(version) || version < "3") {
-    cli::cli_abort("OpenAPI versions before 3 are not supported.")
+    .tibblify_abort(
+      "OpenAPI versions before 3 are not supported.",
+      c("openapi", "unsupported_version")
+    )
   }
   return(openapi_spec)
 }

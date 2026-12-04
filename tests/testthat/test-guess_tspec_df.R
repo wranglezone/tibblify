@@ -434,18 +434,23 @@ test_that("can guess 0 row tibbles (#79, #80)", {
   )
 })
 
-test_that("errors on list columns that only consist of lists", {
-  expect_error(
+test_that("guess_tspec_df errors on list columns that only consist of lists", {
+  # The tibblify error is wrapped by purrr's indexed error.
+  err <- rlang::catch_cnd(
     guess_tspec_df(tibble(x = list(list(1, 2), list(3, 4)))),
-    "not supported yet"
+    "error"
   )
+  expect_s3_class(err$parent, "tibblify-error-guess-list_column_of_lists")
 })
 
-test_that("gives nice errors", {
-  expect_snapshot({
-    (expect_error(guess_tspec_df(list(a = 1))))
-    (expect_error(guess_tspec_df(1:3)))
-  })
+test_that("guess_tspec_df gives nice errors", {
+  stbl::expect_pkg_error_snapshot(
+    guess_tspec_df(list(a = 1)),
+    "tibblify",
+    "shape",
+    "not_object_list"
+  )
+  expect_snapshot(error = TRUE, guess_tspec_df(1:3))
 })
 
 test_that("inform about unspecified elements", {

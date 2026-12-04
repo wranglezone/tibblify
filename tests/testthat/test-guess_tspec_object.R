@@ -1,13 +1,24 @@
 test_that("guess_tspec_object gives nice errors", {
-  expect_snapshot({
-    (expect_error(guess_tspec_object(tibble(a = 1))))
-    (expect_error(guess_tspec_object(1:3)))
-  })
+  stbl::expect_pkg_error_snapshot(
+    guess_tspec_object(tibble(a = 1)),
+    "tibblify",
+    "guess",
+    "data_frame"
+  )
+  expect_snapshot(error = TRUE, guess_tspec_object(1:3))
 
-  expect_snapshot({
-    (expect_error(guess_tspec_object(list(1, a = 1))))
-    (expect_error(guess_tspec_object(list(a = 1, a = 1))))
-  })
+  stbl::expect_pkg_error_snapshot(
+    guess_tspec_object(list(1, a = 1)),
+    "tibblify",
+    "guess",
+    "unnamed_object"
+  )
+  stbl::expect_pkg_error_snapshot(
+    guess_tspec_object(list(a = 1, a = 1)),
+    "tibblify",
+    "guess",
+    "duplicate_names"
+  )
 })
 
 test_that("guess_tspec_object can guess scalar elements", {
