@@ -27,6 +27,24 @@ SEXP r_new_shared_vector(SEXPTYPE type, R_len_t n);
 
 extern SEXP tibblify_ns_env;
 
+/**
+ * Signal a classed internal error by calling back into R.
+ *
+ * Calls `.stop_internal_c()`, which throws an error with class
+ * `tibblify-error-internal-c_code`. Does not return.
+ *
+ * @param msg The error message (not interpreted as a format string).
+ */
+void r_no_return stop_internal_c(const char* msg);
+
+/**
+ * Signal a classed error because an argument that must be a list is not.
+ *
+ * Calls `.stop_non_list()`, which throws an error with class
+ * `tibblify-error-shape-non_list`. Does not return.
+ */
+void r_no_return stop_non_list(void);
+
 extern SEXP classes_list_of;
 
 extern SEXP strings_empty;

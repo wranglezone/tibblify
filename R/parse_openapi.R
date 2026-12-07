@@ -713,10 +713,9 @@ parse_openapi_schema <- function(file) {
     ref_parts <- gsub("~1", "/", ref_parts)
     ref_parts <- utils::URLdecode(ref_parts)
     if (ref_parts[[1]] != "#") {
-      .tibblify_abort(
+      .stop_internal(
         "{.field ref} does not start with {.value #}",
-        c("internal", "invalid_ref"),
-        .internal = TRUE
+        "invalid_ref"
       )
     }
     # If any parts of the path are pure numbers (other than status codes), we

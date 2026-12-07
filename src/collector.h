@@ -33,7 +33,7 @@ enum vector_form r_to_vector_form(r_obj* input_form) {
   } else if (input_form == r_vector_form.object_list) {
     return VECTOR_FORM_object;
   } else {
-    r_stop_internal("unexpected vector input form"); // # nocov
+    stop_internal_c("unexpected vector input form"); // # nocov
   }
 }
 

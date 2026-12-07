@@ -305,6 +305,31 @@
   )
 }
 
+#' Error for a non-list argument in C code
+#'
+#' @inherit .tibblify_abort return
+#' @keywords internal
+.stop_non_list <- function() {
+  .tibblify_abort(
+    "{.arg x} is not a list.",
+    c("shape", "non_list")
+  )
+}
+
+#' Error for an unexpected state in C code
+#'
+#' @param message (`character(1)`) The message from the C code. Displayed
+#'   literally.
+#' @inherit .tibblify_abort return
+#' @keywords internal
+.stop_internal_c <- function(message) {
+  .stop_internal(
+    "{message}",
+    "c_code",
+    message_env = current_env()
+  )
+}
+
 #' Error for a missing argument
 #'
 #' @inheritParams .shared-params

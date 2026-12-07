@@ -86,10 +86,9 @@ guess_tspec_object <- function(
 
   if (value_type != "list") {
     # nocov start
-    .tibblify_abort(
+    .stop_internal(
       "{.fn .tib_type_of} returned an unexpected type",
-      c("internal", "unexpected_type"),
-      .internal = TRUE
+      "unexpected_type"
     )
     # nocov end
   }

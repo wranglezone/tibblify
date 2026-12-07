@@ -29,6 +29,33 @@
   )
 }
 
+#' Signal an internal error
+#'
+#' Internal errors indicate a bug in tibblify rather than a problem with user
+#' input.
+#'
+#' @inheritParams .tibblify_abort
+#' @param subclass (`character`) Class(es) to assign to the error, in addition
+#'   to "internal".
+#' @inherit .tibblify_abort return
+#' @keywords internal
+.stop_internal <- function(
+  message,
+  subclass,
+  call = caller_env(),
+  message_env = call,
+  ...
+) {
+  .tibblify_abort(
+    message,
+    c("internal", subclass),
+    call = call,
+    message_env = message_env,
+    .internal = TRUE,
+    ...
+  )
+}
+
 #' Signal a warning with standards applied
 #'
 #' @param subclass (`character`) Class(es) to assign to the warning. Will be

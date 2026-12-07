@@ -65,7 +65,7 @@ struct collector* parse_spec_elt(r_obj* spec_elt,
                                      ptype_dummy,
                                      n_cols);
     } else {
-      r_stop_internal("Unexpected collector type."); // # nocov
+      stop_internal_c("Unexpected collector type."); // # nocov
     }
 
     KEEP(p_collector->shelter);
@@ -120,7 +120,7 @@ struct collector* parse_spec_elt(r_obj* spec_elt,
   } else {
     r_printf("%s", CHAR(type)); // # nocov
     r_printf("%s", CHAR(r_string_types.scalar)); // # nocov
-    r_stop_internal("Internal Error: Unsupported type"); // # nocov
+    stop_internal_c("Unsupported type"); // # nocov
   }
 }
 
