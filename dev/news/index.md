@@ -2,10 +2,11 @@
 
 ## tibblify (development version)
 
-- All errors thrown from R code now have classes, such as
+- All errors thrown from R and C code now have classes, such as
   `tibblify-error-tspec-missing_field`, which all inherit from
   `tibblify-error`
-  ([\#262](https://github.com/wranglezone/tibblify/issues/262)).
+  ([\#262](https://github.com/wranglezone/tibblify/issues/262),
+  [\#388](https://github.com/wranglezone/tibblify/issues/388)).
 - [`tibblify()`](https://tibblify.wrangle.zone/dev/reference/tibblify.md)
   now always processes data frames (including nested ones, such as those
   created by

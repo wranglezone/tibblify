@@ -39,7 +39,7 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="tibblify-development-version">tibblify (development version)<a class="anchor" aria-label="anchor" href="#tibblify-development-version"></a></h2>
-<ul><li>All errors thrown from R code now have classes, such as <code>tibblify-error-tspec-missing_field</code>, which all inherit from <code>tibblify-error</code> (<a href="https://github.com/wranglezone/tibblify/issues/262" class="external-link">#262</a>).</li>
+<ul><li>All errors thrown from R and C code now have classes, such as <code>tibblify-error-tspec-missing_field</code>, which all inherit from <code>tibblify-error</code> (<a href="https://github.com/wranglezone/tibblify/issues/262" class="external-link">#262</a>, <a href="https://github.com/wranglezone/tibblify/issues/388" class="external-link">#388</a>).</li>
 <li>
 <code><a href="../reference/tibblify.html">tibblify()</a></code> now always processes data frames (including nested ones, such as those created by <code><a href="https://rdrr.io/pkg/jsonlite/man/fromJSON.html" class="external-link">jsonlite::fromJSON()</a></code>) as column-major, regardless of <code>.input_form</code>, and always respects <code>.required</code> and <code>.fill</code> for fields that are missing from the input. Previously, data frames in a row-major spec ignored <code>.required</code> and <code>.fill</code>, and <code>.input_form = "colmajor"</code> required every field even if some were marked as optional (<a href="https://github.com/wranglezone/tibblify/issues/182" class="external-link">#182</a>, <a href="https://github.com/wranglezone/tibblify/issues/383" class="external-link">#383</a>).</li>
 <li>

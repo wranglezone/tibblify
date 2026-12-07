@@ -208,7 +208,10 @@
 <url><loc>https://tibblify.wrangle.zone/dev/reference/dot-stop_duplicate_name.html</loc></url>
 <url><loc>https://tibblify.wrangle.zone/dev/reference/dot-stop_empty_name.html</loc></url>
 <url><loc>https://tibblify.wrangle.zone/dev/reference/dot-stop_field_wrong_type.html</loc></url>
+<url><loc>https://tibblify.wrangle.zone/dev/reference/dot-stop_internal.html</loc></url>
+<url><loc>https://tibblify.wrangle.zone/dev/reference/dot-stop_internal_c.html</loc></url>
 <url><loc>https://tibblify.wrangle.zone/dev/reference/dot-stop_names_is_null.html</loc></url>
+<url><loc>https://tibblify.wrangle.zone/dev/reference/dot-stop_non_list.html</loc></url>
 <url><loc>https://tibblify.wrangle.zone/dev/reference/dot-stop_non_list_element.html</loc></url>
 <url><loc>https://tibblify.wrangle.zone/dev/reference/dot-stop_object_vector_names_is_null.html</loc></url>
 <url><loc>https://tibblify.wrangle.zone/dev/reference/dot-stop_required.html</loc></url>
