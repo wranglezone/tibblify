@@ -95,13 +95,12 @@
     "vector"
   } else {
     if (!other) {
-      .tibblify_abort(
+      .stop_internal(
         c(
           "Column {name} must be a dataframe, a list, or a vector.",
           x = "Column {name} has classes {.cls class(x)}."
         ),
-        c("internal", "unexpected_type"),
-        .internal = TRUE
+        "unexpected_type"
       )
     }
     "other"

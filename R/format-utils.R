@@ -150,10 +150,9 @@
 .name_exprs <- function(exprs, names, show_name) {
   # nocov start
   if (!length(names) || !length(exprs)) {
-    .tibblify_abort(
+    .stop_internal(
       "Empty names or empty exprs",
-      c("internal", "empty_names"),
-      .internal = TRUE
+      "empty_names"
     )
   }
   # nocov end

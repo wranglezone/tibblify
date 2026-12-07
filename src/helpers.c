@@ -27,8 +27,9 @@ r_obj* r_list_get_by_name(r_obj* x, const char* nm) {
     }
   }
 
-  r_stop_internal("Field `%s` not found", nm); // # nocov
-  return r_null; // # nocov
+  char msg[256];
+  snprintf(msg, sizeof(msg), "Field `%s` not found", nm);
+  stop_internal_c(msg);
 }
 
 r_obj* apply_transform(r_obj* value, r_obj* fn) {
@@ -158,3 +159,16 @@ void tibblify_init_helpers(SEXP ns) {
   syms_x = r_sym("x");
   syms_ptype = r_sym("ptype");
 }
+
+void stop_internal_c(const char* msg) {
+  r_obj* call = KEEP(r_call2(r_sym(".stop_internal_c"),
+                             KEEP(r_chr(msg))));
+  r_eval(call, tibblify_ns_env);
+  r_stop_unreachable(); // # nocov
+} // # nocov
+
+void stop_non_list(void) {
+  r_obj* call = KEEP(Rf_lang1(r_sym(".stop_non_list")));
+  r_eval(call, tibblify_ns_env);
+  r_stop_unreachable(); // # nocov
+} // # nocov

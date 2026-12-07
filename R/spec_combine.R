@@ -66,10 +66,9 @@ tspec_combine <- function(..., .duplicate_keys = c("error", "warn", "allow")) {
     ))
   }
 
-  .tibblify_abort(
+  .stop_internal(
     "Unknown spec type",
-    c("internal", "unknown_spec_type"),
-    .internal = TRUE
+    "unknown_spec_type"
   )
 }
 
@@ -255,10 +254,9 @@ tspec_combine <- function(..., .duplicate_keys = c("error", "warn", "allow")) {
       transform,
       .call
     ),
-    .tibblify_abort(
+    .stop_internal(
       "Unknown tib type",
-      c("internal", "unknown_tib_type"),
-      .internal = TRUE,
+      "unknown_tib_type",
       call = .call
     )
   )

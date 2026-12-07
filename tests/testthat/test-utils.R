@@ -106,6 +106,56 @@ test_that("error helpers report contextual path information (#182)", {
   )
 })
 
+test_that(".stop_non_list() and .stop_internal_c() are classed (#388)", {
+  stbl::expect_pkg_error_classes(
+    .stop_non_list(),
+    "tibblify",
+    "shape",
+    "non_list"
+  )
+  stbl::expect_pkg_error_classes(
+    .stop_internal_c("Field `{x}` not found"),
+    "tibblify",
+    "internal",
+    "c_code"
+  )
+})
+
+test_that("C code errors for non-lists are classed (#388)", {
+  stbl::expect_pkg_error_classes(
+    .is_list_of_null(1),
+    "tibblify",
+    "shape",
+    "non_list"
+  )
+  stbl::expect_pkg_error_classes(
+    .list_is_list_of_null(list(1)),
+    "tibblify",
+    "shape",
+    "non_list"
+  )
+})
+
+test_that("internal errors from C code are classed (#388)", {
+  stbl::expect_pkg_error_classes(
+    .Call(ffi_tibblify, list(), list(a = 1), list(NULL, NULL)),
+    "tibblify",
+    "internal",
+    "c_code"
+  )
+})
+
+test_that(".check_tspec() accepts specs and errors for non-specs (#noissue)", {
+  spec <- tspec_df(a = tib_int("a"))
+  expect_identical(.check_tspec(spec), spec)
+  stbl::expect_pkg_error_classes(
+    .check_tspec(list()),
+    "tibblify",
+    "tspec",
+    "non_tspec"
+  )
+})
+
 test_that(".vec_flatten() simplifie lists (#noissue)", {
   expect_identical(
     .vec_flatten(list(1:2, 3:4), ptype = integer()),

@@ -56,7 +56,7 @@ bool is_object_list(r_obj* x) {
 
 bool is_null_list(r_obj* x) {
   if (!r_is_list(x)) {
-    r_abort("`x` is not a list");
+    stop_non_list();
   }
 
   r_ssize n = r_length(x);
@@ -72,7 +72,7 @@ bool is_null_list(r_obj* x) {
 
 bool list_is_null_list(r_obj* x) {
   if (!r_is_list(x)) {
-    r_abort("`x` is not a list");
+    stop_non_list();
   }
 
   r_ssize n = r_length(x);
