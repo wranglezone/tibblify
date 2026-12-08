@@ -18,6 +18,8 @@
 <url><loc>https://tibblify.wrangle.zone/dev/reference/dot-apply_nesting.html</loc></url>
 <url><loc>https://tibblify.wrangle.zone/dev/reference/dot-apply_required.html</loc></url>
 <url><loc>https://tibblify.wrangle.zone/dev/reference/dot-apply_spec_renaming.html</loc></url>
+<url><loc>https://tibblify.wrangle.zone/dev/reference/dot-apply_transform.html</loc></url>
+<url><loc>https://tibblify.wrangle.zone/dev/reference/dot-arg_fn_name.html</loc></url>
 <url><loc>https://tibblify.wrangle.zone/dev/reference/dot-assemble_ancestors_col.html</loc></url>
 <url><loc>https://tibblify.wrangle.zone/dev/reference/dot-assemble_level_col.html</loc></url>
 <url><loc>https://tibblify.wrangle.zone/dev/reference/dot-assemble_parent_col.html</loc></url>
@@ -82,7 +84,9 @@
 <url><loc>https://tibblify.wrangle.zone/dev/reference/dot-fast_tibble.html</loc></url>
 <url><loc>https://tibblify.wrangle.zone/dev/reference/dot-fields_from_schema_properties.html</loc></url>
 <url><loc>https://tibblify.wrangle.zone/dev/reference/dot-finalize_tspec_object.html</loc></url>
+<url><loc>https://tibblify.wrangle.zone/dev/reference/dot-find_fn_name.html</loc></url>
 <url><loc>https://tibblify.wrangle.zone/dev/reference/dot-flatten_fields.html</loc></url>
+<url><loc>https://tibblify.wrangle.zone/dev/reference/dot-fn_name.html</loc></url>
 <url><loc>https://tibblify.wrangle.zone/dev/reference/dot-forget_parse_schema_memoised.html</loc></url>
 <url><loc>https://tibblify.wrangle.zone/dev/reference/dot-format_field_canonical_names.html</loc></url>
 <url><loc>https://tibblify.wrangle.zone/dev/reference/dot-format_fields.html</loc></url>
@@ -132,6 +136,7 @@
 <url><loc>https://tibblify.wrangle.zone/dev/reference/dot-is_tib_unspecified.html</loc></url>
 <url><loc>https://tibblify.wrangle.zone/dev/reference/dot-is_tib_variant.html</loc></url>
 <url><loc>https://tibblify.wrangle.zone/dev/reference/dot-is_tib_vector.html</loc></url>
+<url><loc>https://tibblify.wrangle.zone/dev/reference/dot-is_transform_plumbing_call.html</loc></url>
 <url><loc>https://tibblify.wrangle.zone/dev/reference/dot-is_tspec.html</loc></url>
 <url><loc>https://tibblify.wrangle.zone/dev/reference/dot-is_unspecified.html</loc></url>
 <url><loc>https://tibblify.wrangle.zone/dev/reference/dot-is_url_string.html</loc></url>
@@ -229,6 +234,7 @@
 <url><loc>https://tibblify.wrangle.zone/dev/reference/dot-tib_combine_required.html</loc></url>
 <url><loc>https://tibblify.wrangle.zone/dev/reference/dot-tib_combine_specified.html</loc></url>
 <url><loc>https://tibblify.wrangle.zone/dev/reference/dot-tib_combine_transform.html</loc></url>
+<url><loc>https://tibblify.wrangle.zone/dev/reference/dot-tib_combine_transform_name.html</loc></url>
 <url><loc>https://tibblify.wrangle.zone/dev/reference/dot-tib_combine_type.html</loc></url>
 <url><loc>https://tibblify.wrangle.zone/dev/reference/dot-tib_combine_vector.html</loc></url>
 <url><loc>https://tibblify.wrangle.zone/dev/reference/dot-tib_from_all_of.html</loc></url>
@@ -247,6 +253,7 @@
 <url><loc>https://tibblify.wrangle.zone/dev/reference/dot-tibblify_impl.html</loc></url>
 <url><loc>https://tibblify.wrangle.zone/dev/reference/dot-tibblify_warn.html</loc></url>
 <url><loc>https://tibblify.wrangle.zone/dev/reference/dot-tibblify_width.html</loc></url>
+<url><loc>https://tibblify.wrangle.zone/dev/reference/dot-transform_call.html</loc></url>
 <url><loc>https://tibblify.wrangle.zone/dev/reference/dot-try_tibblify_impl.html</loc></url>
 <url><loc>https://tibblify.wrangle.zone/dev/reference/dot-tspec.html</loc></url>
 <url><loc>https://tibblify.wrangle.zone/dev/reference/dot-tspec_combine_field_list.html</loc></url>

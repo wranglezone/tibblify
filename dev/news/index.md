@@ -6,7 +6,10 @@
   `tibblify-error-tspec-missing_field`, which all inherit from
   `tibblify-error`
   ([\#262](https://github.com/wranglezone/tibblify/issues/262),
-  [\#388](https://github.com/wranglezone/tibblify/issues/388)).
+  [\#388](https://github.com/wranglezone/tibblify/issues/388)). Errors
+  thrown by `.transform` and `.elt_transform` functions are now classed
+  (`tibblify-error-parse-transform`) and report the path to the failing
+  field ([\#152](https://github.com/wranglezone/tibblify/issues/152)).
 - [`tibblify()`](https://tibblify.wrangle.zone/dev/reference/tibblify.md)
   now always processes data frames (including nested ones, such as those
   created by

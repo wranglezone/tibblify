@@ -14,6 +14,8 @@ Implementation of tib_vector
   .ptype_inner = .ptype,
   .transform = NULL,
   .elt_transform = NULL,
+  .transform_name = NULL,
+  .elt_transform_name = NULL,
   .input_form = c("vector", "scalar_list", "object"),
   .values_to = NULL,
   .names_to = NULL,
