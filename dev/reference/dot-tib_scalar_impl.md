@@ -48,6 +48,12 @@ Implementation of tib_scalar
   (`function` or `NULL`) A function to apply to the whole vector after
   casting to `.ptype_inner`.
 
+- .transform_name:
+
+  (`character(1)` or `NULL`) The name of `transform` recorded in the
+  spec. Specs created before names were recorded lack it, as do
+  anonymous functions.
+
 - .class:
 
   (`character` or `NULL`) Additional classes for the collector.

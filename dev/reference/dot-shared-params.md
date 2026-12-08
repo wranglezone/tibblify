@@ -58,6 +58,12 @@ to make them easier to import and to find.
   (`function` or `NULL`) A function to apply to each element before
   casting to `.ptype_inner`.
 
+- .elt_transform_name:
+
+  (`character(1)` or `NULL`) The name of `.elt_transform` recorded in
+  the spec. Specs created before names were recorded lack it, as do
+  anonymous functions.
+
 - empty_list_unspecified:
 
   (`logical(1)`) Treat empty lists as unspecified?
@@ -278,6 +284,12 @@ to make them easier to import and to find.
 
   (`function` or `NULL`) A function to apply to the whole vector after
   casting to `.ptype_inner`.
+
+- .transform_name:
+
+  (`character(1)` or `NULL`) The name of `transform` recorded in the
+  spec. Specs created before names were recorded lack it, as do
+  anonymous functions.
 
 - value:
 

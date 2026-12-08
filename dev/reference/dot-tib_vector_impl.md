@@ -58,6 +58,18 @@ Implementation of tib_vector
   (`function` or `NULL`) A function to apply to each element before
   casting to `.ptype_inner`.
 
+- .transform_name:
+
+  (`character(1)` or `NULL`) The name of `transform` recorded in the
+  spec. Specs created before names were recorded lack it, as do
+  anonymous functions.
+
+- .elt_transform_name:
+
+  (`character(1)` or `NULL`) The name of `.elt_transform` recorded in
+  the spec. Specs created before names were recorded lack it, as do
+  anonymous functions.
+
 - .input_form:
 
   (`character(1)`) The structure of the input field. Can be one of:

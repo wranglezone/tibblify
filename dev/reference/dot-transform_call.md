@@ -22,7 +22,8 @@ Build a call that represents a transform function
 - transform_name:
 
   (`character(1)` or `NULL`) The name of `transform` recorded in the
-  spec. Specs created before names were recorded lack it.
+  spec. Specs created before names were recorded lack it, as do
+  anonymous functions.
 
 ## Value
 

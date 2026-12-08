@@ -47,6 +47,18 @@ Create a tib collector
   (`function` or `NULL`) A function to apply to each element before
   casting to `.ptype_inner`.
 
+- .transform_name:
+
+  (`character(1)` or `NULL`) The name of `transform` recorded in the
+  spec. Specs created before names were recorded lack it, as do
+  anonymous functions.
+
+- .elt_transform_name:
+
+  (`character(1)` or `NULL`) The name of `.elt_transform` recorded in
+  the spec. Specs created before names were recorded lack it, as do
+  anonymous functions.
+
 - .call:
 
   (`environment`) The environment to use for error messages.
