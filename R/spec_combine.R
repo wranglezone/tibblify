@@ -230,7 +230,7 @@ tspec_combine <- function(..., .duplicate_keys = c("error", "warn", "allow")) {
   ptype <- .tib_combine_ptype(tib_list, .call)
   fill <- .tib_combine_fill(tib_list, type, ptype, .call)
   transform <- .tib_combine_transform(tib_list, .call)
-  switch(
+  tib <- switch(
     type,
     variant = tib_variant(
       key,
@@ -260,6 +260,25 @@ tspec_combine <- function(..., .duplicate_keys = c("error", "warn", "allow")) {
       call = .call
     )
   )
+  # The `tib_*()` functions would record the name of the local `transform`
+  # variable, so restore the name from the tibs being combined.
+  tib$transform_name <- .tib_combine_transform_name(tib_list, transform)
+  tib
+}
+
+#' Combine transform names from a list of tibs
+#'
+#' @param transform (`function` or `NULL`) The combined transform function.
+#' @inheritParams .tib_combine_df
+#' @returns (`character(1)` or `NULL`) The name of the first tib's transform,
+#'   or `NULL` if there is no transform or no name.
+#' @keywords internal
+.tib_combine_transform_name <- function(tib_list, transform) {
+  if (is.null(transform)) {
+    return(NULL)
+  }
+  has_transform <- purrr::map_lgl(tib_list, \(tib) !is.null(tib$transform))
+  tib_list[[which(has_transform)[[1]]]]$transform_name
 }
 
 #' Combine vector tib fields

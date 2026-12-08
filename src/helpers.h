@@ -70,7 +70,14 @@ void r_poke_list_of(r_obj* x, r_obj* ptype) {
 
 r_obj* r_list_get_by_name(r_obj* x, const char* nm);
 
-r_obj* apply_transform(r_obj* value, r_obj* fn);
+r_obj* apply_transform(r_obj* value, r_obj* fn, r_obj* fn_name, const char* arg);
+
+/**
+ * Like `r_list_get_by_name()`, but returns `r_null` if `nm` is absent.
+ *
+ * Used for optional spec fields that older saved specs may lack.
+ */
+r_obj* r_list_get_by_name_or_null(r_obj* x, const char* nm);
 
 static inline
 r_obj* names2(r_obj* x) {

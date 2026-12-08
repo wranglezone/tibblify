@@ -134,6 +134,7 @@ struct vector_collector {
 
   enum vector_form input_form;       /**< How the input data is structured. */
   r_obj* elt_transform;              /**< Per-element transform function, or `r_null`. */
+  r_obj* elt_transform_name;         /**< Name of `elt_transform` for error messages, or `r_null`. */
 
   /** Prepare raw input data before storing; selected by `names_to`/`values_to`. */
   r_obj* (*prep_data)(r_obj* value_casted, r_obj* names, r_obj* col_names);
@@ -143,6 +144,7 @@ struct vector_collector {
 struct variant_collector {
   r_obj* default_value;  /**< Default R value inserted when the field is absent. */
   r_obj* elt_transform;  /**< Per-element transform function, or `r_null`. */
+  r_obj* elt_transform_name;  /**< Name of `elt_transform` for error messages, or `r_null`. */
 };
 
 /**
@@ -225,11 +227,14 @@ struct collector {
    */
   struct collector* (*copy)(struct collector* v_collector);
 
-  /** `true` if `data` is already a flat vector (col-major input) instead of a list of values; only used by generic scalar collectors. */
+  /** `true` if `data` is already a flat vector (col-major input) instead of a 
+   * list of values; only used by generic scalar collectors.
+   */
   bool data_is_flat;
   bool unpack;    /**< `true` for sub-collectors that unpack into the parent frame. */
 
   r_obj* transform;  /**< Post-processing transform function, or `r_null`. */
+  r_obj* transform_name;  /**< Name of `transform` for error messages, or `r_null`. */
   r_obj* ptype;      /**< Output prototype used for the final `vec_cast()`. */
 
   r_obj* data;          /**< The in-progress R vector / list being built. */
@@ -261,6 +266,7 @@ struct collector {
  * @param ptype_inner    Element prototype used to select the specialization.
  * @param default_value  Value to use when the field is `NULL`.
  * @param transform      Post-processing function, or `r_null`.
+ * @param transform_name Name of `transform` for error messages, or `r_null`.
  * @param na             R value for `NULL` fields (non-atomic path only).
  * @return A heap-allocated collector; ownership transferred to caller.
  */
@@ -269,6 +275,7 @@ struct collector* new_scalar_collector(bool required,
                                        r_obj* ptype_inner,
                                        r_obj* default_value,
                                        r_obj* transform,
+                                       r_obj* transform_name,
                                        r_obj* na);
 
 /**
@@ -282,11 +289,13 @@ struct collector* new_scalar_collector(bool required,
  * @param ptype_inner               Element prototype.
  * @param default_value             Value to use when the field is absent.
  * @param transform                 Post-processing function, or `r_null`.
+ * @param transform_name            Name of `transform`, or `r_null`.
  * @param input_form                One of `r_vector_form.*` (interned string).
  * @param names_to                  Column name for captured element names, or `r_null`.
  * @param values_to                 Column name for captured values, or `r_null`.
  * @param na                        R value for `NULL` elements.
  * @param elt_transform             Per-element transform, or `r_null`.
+ * @param elt_transform_name        Name of `elt_transform`, or `r_null`.
  * @param col_names                 Column names for object-form input.
  * @param list_of_ptype             Prototype attached to the `list_of` attribute.
  * @return A heap-allocated collector; ownership transferred to caller.
@@ -296,11 +305,13 @@ struct collector* new_vector_collector(bool required,
                                        r_obj* ptype_inner,
                                        r_obj* default_value,
                                        r_obj* transform,
+                                       r_obj* transform_name,
                                        r_obj* input_form,
                                        r_obj* names_to,
                                        r_obj* values_to,
                                        r_obj* na,
                                        r_obj* elt_transform,
+                                       r_obj* elt_transform_name,
                                        r_obj* col_names,
                                        r_obj* list_of_ptype);
 
@@ -312,13 +323,17 @@ struct collector* new_vector_collector(bool required,
  * @param required       Error if the field is absent.
  * @param default_value  Value to use when the field is absent.
  * @param transform      Post-processing function, or `r_null`.
+ * @param transform_name Name of `transform`, or `r_null`.
  * @param elt_transform  Per-element transform, or `r_null`.
+ * @param elt_transform_name Name of `elt_transform`, or `r_null`.
  * @return A heap-allocated collector; ownership transferred to caller.
  */
 struct collector* new_variant_collector(bool required,
                                         r_obj* default_value,
                                         r_obj* transform,
-                                        r_obj* elt_transform);
+                                        r_obj* transform_name,
+                                        r_obj* elt_transform,
+                                        r_obj* elt_transform_name);
 
 /**
  * Construct a row collector for a `tib_row()` spec entry.

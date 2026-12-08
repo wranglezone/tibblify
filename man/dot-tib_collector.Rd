@@ -12,6 +12,8 @@
   .class = NULL,
   .transform = NULL,
   .elt_transform = NULL,
+  .transform_name = NULL,
+  .elt_transform_name = NULL,
   .call = caller_env()
 )
 }

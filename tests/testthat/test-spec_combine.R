@@ -345,3 +345,11 @@ test_that("tspec_combine() still merges fields that share a name (#139)", {
   spec2 <- tspec_df(a = tib_int("a"), b = tib_chr("b"))
   expect_no_condition(tspec_combine(spec1, spec2))
 })
+
+test_that("tspec_combine() keeps the name of the transform (#152)", {
+  my_transform <- function(x) x
+  spec1 <- tspec_df(tib_chr("x", .transform = my_transform))
+  spec2 <- tspec_df(tib_chr("x", .transform = my_transform))
+  combined <- tspec_combine(spec1, spec2)
+  expect_identical(combined$fields$x$transform_name, "my_transform")
+})

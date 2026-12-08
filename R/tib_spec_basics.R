@@ -91,6 +91,8 @@ NULL
   .class = NULL,
   .transform = NULL,
   .elt_transform = NULL,
+  .transform_name = NULL,
+  .elt_transform_name = NULL,
   .call = caller_env()
 ) {
   .key <- stbl::stabilize_chr(
@@ -120,6 +122,9 @@ NULL
     ),
     ...
   )
+  # Assign these separately so that only names that were resolved are stored.
+  out$.transform_name <- .transform_name
+  out$.elt_transform_name <- .elt_transform_name
 
   # We don't want to maintain dotted names past here.
   names(out) <- sub("^\\.", "", names(out))
@@ -165,6 +170,46 @@ NULL
   rlang::as_function(f, arg = arg, call = .call)
 }
 
+#' Get the name of a function argument
+#'
+#' Resolves the name of the function supplied to a (possibly deprecated)
+#' argument, so it can be stored in the spec and used in error messages.
+#'
+#' @param good (`function`, `formula`, or `NULL`) The current argument. Pass
+#'   it with `{{ }}` so its expression is preserved.
+#' @param bad (`function`, `formula`, `NULL`, or `deprecated()`) The deprecated
+#'   argument. Pass it with `{{ }}`.
+#' @returns (`character(1)` or `NULL`) The function's name, if there is one.
+#' @keywords internal
+.arg_fn_name <- function(good, bad) {
+  # Forcing an argument loses its expression, so don't check `is_present()`.
+  # An absent `deprecated()` argument has no name.
+  .fn_name({{ bad }}) %||% .fn_name({{ good }})
+}
+
+#' Get the name of a function from the expression that supplied it
+#'
+#' @param f (`function`) A function, passed with `{{ }}`.
+#' @returns (`character(1)` or `NULL`) The name of `f`, with any `base::`
+#'   prefix removed. `NULL` if `f` is not a function or is anonymous.
+#' @keywords internal
+.fn_name <- function(f) {
+  # `to_chr()` must see `f` before anything forces it, or the expression that
+  # supplied `f` is lost. It errors for anonymous functions.
+  fn_name <- rlang::try_fetch(
+    {
+      fn_name <- stbl::to_chr_scalar({{ f }}, coerce_function = TRUE)
+      if (is.function(f)) fn_name
+    },
+    error = function(cnd) NULL
+  )
+  # `NULL` (or anything else without a single name) has no name to record.
+  if (length(fn_name) != 1L) {
+    return(NULL)
+  }
+  sub("^base::", "", fn_name)
+}
+
 #' Check if object is a tib collector
 #'
 #' @inheritParams .shared-params
@@ -208,6 +253,7 @@ tib_scalar <- function(
     ptype_inner,
     "tib_scalar"
   )
+  .transform_name <- .arg_fn_name({{ .transform }}, {{ transform }})
   .transform <- .deprecate_arg(.transform, transform)
 
   .tib_scalar_impl(
@@ -216,7 +262,8 @@ tib_scalar <- function(
     .ptype = .ptype,
     .ptype_inner = .ptype_inner,
     .fill = .fill,
-    .transform = .transform
+    .transform = .transform,
+    .transform_name = .transform_name
   )
 }
 
@@ -234,6 +281,7 @@ tib_scalar <- function(
   .fill = vctrs::vec_init(.ptype_inner),
   .ptype_inner = .ptype,
   .transform = NULL,
+  .transform_name = NULL,
   .class = NULL,
   .call = caller_env()
 ) {
@@ -265,6 +313,7 @@ tib_scalar <- function(
     .ptype_inner = .ptype_inner,
     .fill = .fill,
     .transform = .transform,
+    .transform_name = .transform_name,
     ...,
     .class = .class,
     .call = .call
@@ -313,7 +362,9 @@ tib_vector <- function(
   .required <- .deprecate_arg(.required, required)
   .fill <- .deprecate_arg(.fill, fill)
   .ptype_inner <- .deprecate_arg(.ptype_inner, ptype_inner)
+  .transform_name <- .arg_fn_name({{ .transform }}, {{ transform }})
   .transform <- .deprecate_arg(.transform, transform)
+  .elt_transform_name <- .arg_fn_name({{ .elt_transform }}, {{ elt_transform }})
   .elt_transform <- .deprecate_arg(.elt_transform, elt_transform)
   .input_form <- .deprecate_arg(.input_form, input_form)
   .values_to <- .deprecate_arg(.values_to, values_to)
@@ -325,7 +376,9 @@ tib_vector <- function(
     .fill = .fill,
     .ptype_inner = .ptype_inner,
     .transform = .transform,
+    .transform_name = .transform_name,
     .elt_transform = .elt_transform,
+    .elt_transform_name = .elt_transform_name,
     .input_form = .input_form,
     .values_to = .values_to,
     .names_to = .names_to
@@ -348,6 +401,8 @@ tib_vector <- function(
   .ptype_inner = .ptype,
   .transform = NULL,
   .elt_transform = NULL,
+  .transform_name = NULL,
+  .elt_transform_name = NULL,
   .input_form = c("vector", "scalar_list", "object"),
   .values_to = NULL,
   .names_to = NULL,
@@ -379,7 +434,9 @@ tib_vector <- function(
     .fill = .fill,
     .ptype_inner = .ptype_inner,
     .transform = .transform,
+    .transform_name = .transform_name,
     .elt_transform = .elt_transform,
+    .elt_transform_name = .elt_transform_name,
     .input_form = .input_form,
     .values_to = .values_to,
     .names_to = .names_to,

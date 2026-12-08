@@ -20,6 +20,7 @@ tib_lgl <- function(
   .required <- .deprecate_arg(.required, required)
   .fill <- .deprecate_arg(.fill, fill)
   .ptype_inner <- .deprecate_arg(.ptype_inner, ptype_inner)
+  .transform_name <- .arg_fn_name({{ .transform }}, {{ transform }})
   .transform <- .deprecate_arg(.transform, transform)
   .tib_scalar_impl(
     .key,
@@ -27,7 +28,8 @@ tib_lgl <- function(
     .required = .required,
     .fill = .fill,
     .ptype_inner = .ptype_inner,
-    .transform = .transform
+    .transform = .transform,
+    .transform_name = .transform_name
   )
 }
 
@@ -51,6 +53,7 @@ tib_int <- function(
   .required <- .deprecate_arg(.required, required)
   .fill <- .deprecate_arg(.fill, fill)
   .ptype_inner <- .deprecate_arg(.ptype_inner, ptype_inner)
+  .transform_name <- .arg_fn_name({{ .transform }}, {{ transform }})
   .transform <- .deprecate_arg(.transform, transform)
   .tib_scalar_impl(
     .key,
@@ -58,7 +61,8 @@ tib_int <- function(
     .required = .required,
     .fill = .fill,
     .ptype_inner = .ptype_inner,
-    .transform = .transform
+    .transform = .transform,
+    .transform_name = .transform_name
   )
 }
 
@@ -82,6 +86,7 @@ tib_dbl <- function(
   .required <- .deprecate_arg(.required, required)
   .fill <- .deprecate_arg(.fill, fill)
   .ptype_inner <- .deprecate_arg(.ptype_inner, ptype_inner)
+  .transform_name <- .arg_fn_name({{ .transform }}, {{ transform }})
   .transform <- .deprecate_arg(.transform, transform)
   .tib_scalar_impl(
     .key,
@@ -89,7 +94,8 @@ tib_dbl <- function(
     .required = .required,
     .fill = .fill,
     .ptype_inner = .ptype_inner,
-    .transform = .transform
+    .transform = .transform,
+    .transform_name = .transform_name
   )
 }
 
@@ -113,6 +119,7 @@ tib_chr <- function(
   .required <- .deprecate_arg(.required, required)
   .fill <- .deprecate_arg(.fill, fill)
   .ptype_inner <- .deprecate_arg(.ptype_inner, ptype_inner)
+  .transform_name <- .arg_fn_name({{ .transform }}, {{ transform }})
   .transform <- .deprecate_arg(.transform, transform)
   .tib_scalar_impl(
     .key,
@@ -120,7 +127,8 @@ tib_chr <- function(
     .required = .required,
     .fill = .fill,
     .ptype_inner = .ptype_inner,
-    .transform = .transform
+    .transform = .transform,
+    .transform_name = .transform_name
   )
 }
 
@@ -144,6 +152,7 @@ tib_date <- function(
   .required <- .deprecate_arg(.required, required)
   .fill <- .deprecate_arg(.fill, fill)
   .ptype_inner <- .deprecate_arg(.ptype_inner, ptype_inner)
+  .transform_name <- .arg_fn_name({{ .transform }}, {{ transform }})
   .transform <- .deprecate_arg(.transform, transform)
   .tib_scalar_impl(
     .key,
@@ -151,7 +160,8 @@ tib_date <- function(
     .required = .required,
     .fill = .fill,
     .ptype_inner = .ptype_inner,
-    .transform = .transform
+    .transform = .transform,
+    .transform_name = .transform_name
   )
 }
 
@@ -215,7 +225,9 @@ tib_lgl_vec <- function(
   .required <- .deprecate_arg(.required, required)
   .fill <- .deprecate_arg(.fill, fill)
   .ptype_inner <- .deprecate_arg(.ptype_inner, ptype_inner)
+  .transform_name <- .arg_fn_name({{ .transform }}, {{ transform }})
   .transform <- .deprecate_arg(.transform, transform)
+  .elt_transform_name <- .arg_fn_name({{ .elt_transform }}, {{ elt_transform }})
   .elt_transform <- .deprecate_arg(.elt_transform, elt_transform)
   .input_form <- .deprecate_arg(.input_form, input_form)
   .values_to <- .deprecate_arg(.values_to, values_to)
@@ -227,7 +239,9 @@ tib_lgl_vec <- function(
     .fill = .fill,
     .ptype_inner = .ptype_inner,
     .transform = .transform,
+    .transform_name = .transform_name,
     .elt_transform = .elt_transform,
+    .elt_transform_name = .elt_transform_name,
     .input_form = .input_form,
     .values_to = .values_to,
     .names_to = .names_to
@@ -262,7 +276,9 @@ tib_int_vec <- function(
   .required <- .deprecate_arg(.required, required)
   .fill <- .deprecate_arg(.fill, fill)
   .ptype_inner <- .deprecate_arg(.ptype_inner, ptype_inner)
+  .transform_name <- .arg_fn_name({{ .transform }}, {{ transform }})
   .transform <- .deprecate_arg(.transform, transform)
+  .elt_transform_name <- .arg_fn_name({{ .elt_transform }}, {{ elt_transform }})
   .elt_transform <- .deprecate_arg(.elt_transform, elt_transform)
   .input_form <- .deprecate_arg(.input_form, input_form)
   .values_to <- .deprecate_arg(.values_to, values_to)
@@ -274,7 +290,9 @@ tib_int_vec <- function(
     .fill = .fill,
     .ptype_inner = .ptype_inner,
     .transform = .transform,
+    .transform_name = .transform_name,
     .elt_transform = .elt_transform,
+    .elt_transform_name = .elt_transform_name,
     .input_form = .input_form,
     .values_to = .values_to,
     .names_to = .names_to
@@ -309,7 +327,9 @@ tib_dbl_vec <- function(
   .required <- .deprecate_arg(.required, required)
   .fill <- .deprecate_arg(.fill, fill)
   .ptype_inner <- .deprecate_arg(.ptype_inner, ptype_inner)
+  .transform_name <- .arg_fn_name({{ .transform }}, {{ transform }})
   .transform <- .deprecate_arg(.transform, transform)
+  .elt_transform_name <- .arg_fn_name({{ .elt_transform }}, {{ elt_transform }})
   .elt_transform <- .deprecate_arg(.elt_transform, elt_transform)
   .input_form <- .deprecate_arg(.input_form, input_form)
   .values_to <- .deprecate_arg(.values_to, values_to)
@@ -321,7 +341,9 @@ tib_dbl_vec <- function(
     .fill = .fill,
     .ptype_inner = .ptype_inner,
     .transform = .transform,
+    .transform_name = .transform_name,
     .elt_transform = .elt_transform,
+    .elt_transform_name = .elt_transform_name,
     .input_form = .input_form,
     .values_to = .values_to,
     .names_to = .names_to
@@ -356,7 +378,9 @@ tib_chr_vec <- function(
   .required <- .deprecate_arg(.required, required)
   .fill <- .deprecate_arg(.fill, fill)
   .ptype_inner <- .deprecate_arg(.ptype_inner, ptype_inner)
+  .transform_name <- .arg_fn_name({{ .transform }}, {{ transform }})
   .transform <- .deprecate_arg(.transform, transform)
+  .elt_transform_name <- .arg_fn_name({{ .elt_transform }}, {{ elt_transform }})
   .elt_transform <- .deprecate_arg(.elt_transform, elt_transform)
   .input_form <- .deprecate_arg(.input_form, input_form)
   .values_to <- .deprecate_arg(.values_to, values_to)
@@ -368,7 +392,9 @@ tib_chr_vec <- function(
     .fill = .fill,
     .ptype_inner = .ptype_inner,
     .transform = .transform,
+    .transform_name = .transform_name,
     .elt_transform = .elt_transform,
+    .elt_transform_name = .elt_transform_name,
     .input_form = .input_form,
     .values_to = .values_to,
     .names_to = .names_to
@@ -403,7 +429,9 @@ tib_date_vec <- function(
   .required <- .deprecate_arg(.required, required)
   .fill <- .deprecate_arg(.fill, fill)
   .ptype_inner <- .deprecate_arg(.ptype_inner, ptype_inner)
+  .transform_name <- .arg_fn_name({{ .transform }}, {{ transform }})
   .transform <- .deprecate_arg(.transform, transform)
+  .elt_transform_name <- .arg_fn_name({{ .elt_transform }}, {{ elt_transform }})
   .elt_transform <- .deprecate_arg(.elt_transform, elt_transform)
   .input_form <- .deprecate_arg(.input_form, input_form)
   .values_to <- .deprecate_arg(.values_to, values_to)
@@ -415,7 +443,9 @@ tib_date_vec <- function(
     .fill = .fill,
     .ptype_inner = .ptype_inner,
     .transform = .transform,
+    .transform_name = .transform_name,
     .elt_transform = .elt_transform,
+    .elt_transform_name = .elt_transform_name,
     .input_form = .input_form,
     .values_to = .values_to,
     .names_to = .names_to

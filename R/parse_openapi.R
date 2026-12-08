@@ -460,7 +460,7 @@ parse_openapi_schema <- function(file) {
     out <- purrr::map(schema$oneOf, \(x) .parse_schema(x, name, openapi_spec))
     # must satisfy one of the schemas
     # for now simply try to combine them...
-    tryCatch(
+    rlang::try_fetch(
       {
         # TODO fix `call`
         .tib_combine(out, name, "allow", current_call())
@@ -502,7 +502,7 @@ parse_openapi_schema <- function(file) {
   if (length(schema$oneOf)) {
     out <- purrr::map(schema$oneOf, \(x) .tspec_from_schema(x, openapi_spec))
     # for now simply try to combine them...
-    tryCatch(
+    rlang::try_fetch(
       {
         tspec_combine(!!!out)
       },

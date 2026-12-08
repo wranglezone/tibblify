@@ -27,6 +27,9 @@
 #' @param elt (`character` or `integer`) An element of a path.
 #' @param .elt_transform (`function` or `NULL`) A function to apply to each
 #'   element before casting to `.ptype_inner`.
+#' @param .elt_transform_name (`character(1)` or `NULL`) The name of
+#'   `.elt_transform` recorded in the spec. Specs created before names were
+#'   recorded lack it, as do anonymous functions.
 #' @param empty_list_unspecified (`logical(1)`) Treat empty lists as
 #'   unspecified?
 #' @param env (`environment`) The environment used to evaluate glue fields in
@@ -117,6 +120,9 @@
 #' @param tib_list (`list`) A list of tib fields.
 #' @param .transform (`function` or `NULL`) A function to apply to the whole
 #'   vector after casting to `.ptype_inner`.
+#' @param .transform_name (`character(1)` or `NULL`) The name of `transform`
+#'   recorded in the spec. Specs created before names were recorded lack it, as
+#'   do anonymous functions.
 #' @param value (`list`) An object list whose fields will be guessed.
 #' @param .values_to (`character(1)` or `NULL`) For `NULL` (the default), the
 #'   field is converted to a `.ptype` vector. If a string is provided, the field

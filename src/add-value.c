@@ -337,7 +337,7 @@ void add_value_vector(struct collector* v_collector, r_obj* value, struct Path* 
   }
   KEEP(value);
 
-  if (v_vec_coll->elt_transform != r_null) value = apply_transform(value, v_vec_coll->elt_transform);
+  if (v_vec_coll->elt_transform != r_null) value = apply_transform(value, v_vec_coll->elt_transform, v_vec_coll->elt_transform_name, ".elt_transform");
   KEEP(value);
 
   r_obj* value_casted = KEEP(tolerant_vec_cast(value, v_collector->ptype));
@@ -369,7 +369,7 @@ void add_value_variant(struct collector* v_collector, r_obj* value, struct Path*
   }
 
   struct variant_collector* variant_coll = &v_collector->details.variant_coll;
-  if (variant_coll->elt_transform != r_null) value = apply_transform(value, variant_coll->elt_transform);
+  if (variant_coll->elt_transform != r_null) value = apply_transform(value, variant_coll->elt_transform, variant_coll->elt_transform_name, ".elt_transform");
   KEEP(value);
 
   r_list_poke(v_collector->data, v_collector->current_row, value);

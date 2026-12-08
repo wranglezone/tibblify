@@ -311,3 +311,72 @@ test_that("Unexported predicate functions work as expected", {
   expect_false(.is_tib_unspecified(test_scalar))
   expect_true(.is_tib_unspecified(test_unspecified))
 })
+
+test_that("tib_*() record the names of transform functions (#152)", {
+  my_transform <- function(x) x
+
+  expect_identical(
+    tib_chr("x", .transform = my_transform)$transform_name,
+    "my_transform"
+  )
+  expect_identical(
+    tib_scalar("x", integer(), .transform = my_transform)$transform_name,
+    "my_transform"
+  )
+  expect_identical(
+    tib_variant("x", .transform = my_transform)$transform_name,
+    "my_transform"
+  )
+
+  vec <- tib_int_vec(
+    "x",
+    .transform = my_transform,
+    .elt_transform = my_transform
+  )
+  expect_identical(vec$transform_name, "my_transform")
+  expect_identical(vec$elt_transform_name, "my_transform")
+
+  vec <- tib_vector("x", integer(), .elt_transform = my_transform)
+  expect_null(vec$transform_name)
+  expect_identical(vec$elt_transform_name, "my_transform")
+
+  variant <- tib_variant("x", .elt_transform = my_transform)
+  expect_identical(variant$elt_transform_name, "my_transform")
+})
+
+test_that("transform names drop `base::` but keep other packages (#152)", {
+  expect_identical(tib_chr("x", .transform = stop)$transform_name, "stop")
+  expect_identical(tib_chr("x", .transform = base::stop)$transform_name, "stop")
+  expect_identical(
+    tib_chr_vec("x", .elt_transform = purrr::map)$elt_transform_name,
+    "purrr::map"
+  )
+})
+
+test_that("anonymous transforms do not get a name (#152)", {
+  expect_false("transform_name" %in% names(tib_chr("x", .transform = \(x) x)))
+  expect_false("transform_name" %in% names(tib_chr("x", .transform = ~.x)))
+  expect_false("transform_name" %in% names(tib_chr("x")))
+  fns <- list(f = function(x) x)
+  expect_false("transform_name" %in% names(tib_chr("x", .transform = fns$f)))
+  expect_false(
+    "elt_transform_name" %in%
+      names(tib_chr_vec("x", .elt_transform = fns$f))
+  )
+})
+
+test_that("deprecated `transform` and `elt_transform` record names (#152)", {
+  skip_on_covr()
+  my_transform <- function(x) x
+  lifecycle::expect_deprecated(
+    tib_chr("x", transform = my_transform)
+  )
+  withr::local_options(lifecycle_verbosity = "quiet")
+  spec <- tib_chr_vec(
+    "x",
+    transform = my_transform,
+    elt_transform = my_transform
+  )
+  expect_identical(spec$transform_name, "my_transform")
+  expect_identical(spec$elt_transform_name, "my_transform")
+})
