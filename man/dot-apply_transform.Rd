@@ -15,7 +15,8 @@
 \code{transform}, either ".transform" or ".elt_transform".}
 
 \item{transform_name}{(\code{character(1)} or \code{NULL}) The name of \code{transform}
-recorded in the spec. Specs created before names were recorded lack it.}
+recorded in the spec. Specs created before names were recorded lack it, as
+do anonymous functions.}
 }
 \value{
 The transformed value.

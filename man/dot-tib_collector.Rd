@@ -32,6 +32,14 @@ vector after casting to \code{.ptype_inner}.}
 \item{.elt_transform}{(\code{function} or \code{NULL}) A function to apply to each
 element before casting to \code{.ptype_inner}.}
 
+\item{.transform_name}{(\code{character(1)} or \code{NULL}) The name of \code{transform}
+recorded in the spec. Specs created before names were recorded lack it, as
+do anonymous functions.}
+
+\item{.elt_transform_name}{(\code{character(1)} or \code{NULL}) The name of
+\code{.elt_transform} recorded in the spec. Specs created before names were
+recorded lack it, as do anonymous functions.}
+
 \item{.call}{(\code{environment}) The environment to use for error messages.}
 }
 \value{
