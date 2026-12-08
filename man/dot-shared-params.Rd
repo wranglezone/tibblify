@@ -38,6 +38,10 @@ different keys.}
 \item{.elt_transform}{(\code{function} or \code{NULL}) A function to apply to each
 element before casting to \code{.ptype_inner}.}
 
+\item{.elt_transform_name}{(\code{character(1)} or \code{NULL}) The name of
+\code{.elt_transform} recorded in the spec. Specs created before names were
+recorded lack it, as do anonymous functions.}
+
 \item{empty_list_unspecified}{(\code{logical(1)}) Treat empty lists as
 unspecified?}
 
@@ -167,6 +171,10 @@ vectors?}
 
 \item{.transform}{(\code{function} or \code{NULL}) A function to apply to the whole
 vector after casting to \code{.ptype_inner}.}
+
+\item{.transform_name}{(\code{character(1)} or \code{NULL}) The name of \code{transform}
+recorded in the spec. Specs created before names were recorded lack it, as
+do anonymous functions.}
 
 \item{value}{(\code{list}) An object list whose fields will be guessed.}
 

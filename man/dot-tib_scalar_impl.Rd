@@ -34,6 +34,10 @@ of the field (the value \emph{before} any transformation), not the \code{.ptype}
 \item{.transform}{(\code{function} or \code{NULL}) A function to apply to the whole
 vector after casting to \code{.ptype_inner}.}
 
+\item{.transform_name}{(\code{character(1)} or \code{NULL}) The name of \code{transform}
+recorded in the spec. Specs created before names were recorded lack it, as
+do anonymous functions.}
+
 \item{.class}{(\code{character} or \code{NULL}) Additional classes for the collector.}
 
 \item{.call}{(\code{environment}) The environment to use for error messages.}
