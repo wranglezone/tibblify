@@ -9,7 +9,7 @@
 r_obj* finalize_atomic_scalar(struct collector* v_collector) {
   r_obj* data = v_collector->data;
   if (v_collector->transform != r_null)
-    data = apply_transform(data, v_collector->transform);
+    data = apply_transform(data, v_collector->transform, v_collector->transform_name, ".transform");
   KEEP(data);
 
   data = stbl_to(data, v_collector->ptype, chr_cast_value_arg, r_null, r_null);
@@ -30,7 +30,7 @@ r_obj* finalize_scalar(struct collector* v_collector) {
   KEEP(data);
 
   if (v_collector->transform != r_null)
-    data = apply_transform(data, v_collector->transform);
+    data = apply_transform(data, v_collector->transform, v_collector->transform_name, ".transform");
   KEEP(data);
 
   r_obj* value_cast = stbl_to(data, v_collector->ptype, chr_cast_value_arg, r_null, r_null);
@@ -42,7 +42,7 @@ r_obj* finalize_scalar(struct collector* v_collector) {
 r_obj* finalize_vector(struct collector* v_collector) {
   r_obj* data = v_collector->data;
   if (v_collector->transform != r_null)
-    data = apply_transform(data, v_collector->transform);
+    data = apply_transform(data, v_collector->transform, v_collector->transform_name, ".transform");
   KEEP(data);
 
   r_poke_list_of(data, v_collector->details.vec_coll.list_of_ptype);
@@ -54,7 +54,7 @@ r_obj* finalize_vector(struct collector* v_collector) {
 r_obj* finalize_variant(struct collector* v_collector) {
   r_obj* data = v_collector->data;
   if (v_collector->transform != r_null)
-    data = apply_transform(data, v_collector->transform);
+    data = apply_transform(data, v_collector->transform, v_collector->transform_name, ".transform");
 
   return data;
 }

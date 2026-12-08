@@ -99,11 +99,21 @@ tibblify <- function(x, spec = NULL, unspecified = NULL) {
   rlang::try_fetch(
     .tibblify_impl(x, spec, path),
     error = function(cnd) {
+      if (inherits(cnd, "tibblify-error-parse-transform")) {
+        path_str <- .path_to_string(path)
+        transform_arg <- cnd$transform_arg
+        .tibblify_abort(
+          "Problem while applying {.arg {transform_arg}} to {.arg {path_str}}",
+          c("parse", "transform"),
+          parent = cnd$parent,
+          call = call,
+          message_env = current_env()
+        )
+      }
       if (inherits(cnd, "tibblify-error")) {
         cnd$call <- call
         rlang::cnd_signal(cnd)
       }
-
       path_str <- .path_to_string(path)
       .tibblify_abort(
         "Problem while tibblifying {.arg {path_str}}",
@@ -114,6 +124,94 @@ tibblify <- function(x, spec = NULL, unspecified = NULL) {
       )
     }
   )
+}
+
+#' Apply a transform function, classing any error
+#'
+#' Called from C. Errors from `.transform` are caught and re-thrown with a
+#' class so they can be handled like any other tibblify error.
+#'
+#' @param value The value to transform.
+#' @param transform (`function`) The transform function.
+#' @param arg (`character(1)`) The name of the argument that supplied
+#'   `transform`, either ".transform" or ".elt_transform".
+#' @inheritParams .shared-params
+#' @returns The transformed value.
+#' @keywords internal
+.apply_transform <- function(
+  value,
+  transform,
+  arg = ".transform",
+  transform_name = NULL
+) {
+  rlang::try_fetch(
+    transform(value),
+    error = function(cnd) {
+      # Errors signaled directly by `transform` (e.g., `.transform = stop`)
+      # would otherwise report our internal plumbing as their call.
+      if (.is_transform_plumbing_call(cnd$call)) {
+        cnd$call <- .transform_call(transform, arg, transform_name)
+      }
+      .tibblify_abort(
+        "{.arg {arg}} failed.",
+        c("parse", "transform"),
+        parent = cnd,
+        transform_arg = arg
+      )
+    }
+  )
+}
+
+#' Is a call part of the internal transform machinery?
+#'
+#' @param call (`call` or `NULL`) The call of a condition.
+#' @returns (`logical(1)`)
+#' @keywords internal
+.is_transform_plumbing_call <- function(call) {
+  rlang::is_call(call) &&
+    rlang::is_symbol(call[[1]]) &&
+    rlang::as_string(call[[1]]) %in%
+      c("transform", "withCallingHandlers", "try_fetch", ".handleSimpleError")
+}
+
+#' Build a call that represents a transform function
+#'
+#' @inheritParams .apply_transform
+#' @returns A call using the recorded name of `transform`. If the spec has no
+#'   name, a name found by searching the function's environment and the global
+#'   environment is used. Otherwise `arg()`.
+#' @keywords internal
+.transform_call <- function(
+  transform,
+  arg = ".transform",
+  transform_name = NULL
+) {
+  fn_name <- transform_name %||% .find_fn_name(transform) %||% arg
+  # Names like `purrr::map` must become a call to `::`, not a symbol.
+  if (grepl("::", fn_name, fixed = TRUE)) {
+    return(rlang::call2(rlang::parse_expr(fn_name)))
+  }
+  rlang::call2(rlang::sym(fn_name))
+}
+
+#' Find the name of a function
+#'
+#' @param fn (`function`) The function to find.
+#' @returns (`character(1)` or `NULL`) The name, or `NULL` if it is anonymous.
+#' @keywords internal
+.find_fn_name <- function(fn) {
+  envs <- list(rlang::fn_env(fn), globalenv())
+  for (env in envs) {
+    if (!is.environment(env)) {
+      next
+    }
+    for (nm in ls(env, all.names = TRUE)) {
+      if (identical(env[[nm]], fn)) {
+        return(nm)
+      }
+    }
+  }
+  NULL
 }
 
 #' Tibblify implementation

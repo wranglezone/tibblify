@@ -1774,3 +1774,107 @@ test_that("friendlier coercion: flat classed lists of strings to chr (#340)", {
 
   expect_identical(tibblify(list(list(x = x)), spec), tibble(x = "a"))
 })
+
+test_that("errors in .transform are classed and report the path (#152)", {
+  x <- list(list(x = 1), list(x = 2))
+
+  spec <- tspec_df(tib_chr("x", .transform = stop))
+  stbl::expect_pkg_error_snapshot(
+    tibblify(x, spec),
+    "tibblify",
+    "parse",
+    "transform"
+  )
+
+  spec <- tspec_df(tib_chr("x", .transform = \(x) stop("boom")))
+  stbl::expect_pkg_error_snapshot(
+    tibblify(x, spec),
+    "tibblify",
+    "parse",
+    "transform"
+  )
+})
+
+test_that("errors in .elt_transform are classed (#152)", {
+  x <- list(list(x = "a"))
+
+  spec <- tspec_df(tib_chr_vec("x", .elt_transform = \(x) stop("boom")))
+  stbl::expect_pkg_error_snapshot(
+    tibblify(x, spec),
+    "tibblify",
+    "parse",
+    "transform"
+  )
+
+  spec <- tspec_df(tib_chr_vec("x", .elt_transform = stop))
+  stbl::expect_pkg_error_snapshot(
+    tibblify(x, spec),
+    "tibblify",
+    "parse",
+    "transform"
+  )
+})
+
+test_that("errors in a named .transform report its name (#152)", {
+  my_transform <- function(x) stop("boom")
+  x <- list(list(x = 1))
+
+  spec <- tspec_df(tib_chr("x", .transform = my_transform))
+  expect_identical(spec$fields$x$transform_name, "my_transform")
+  cnd <- rlang::catch_cnd(tibblify(x, spec), "tibblify-error-parse-transform")
+  expect_identical(cnd$parent$call, quote(my_transform()))
+
+  spec <- tspec_df(tib_chr_vec("x", .elt_transform = my_transform))
+  expect_identical(spec$fields$x$elt_transform_name, "my_transform")
+  cnd <- rlang::catch_cnd(tibblify(x, spec), "tibblify-error-parse-transform")
+  expect_identical(cnd$parent$call, quote(my_transform()))
+})
+
+test_that("errors in a package .transform report the package (#152)", {
+  spec <- tspec_df(tib_chr("x", .transform = stats::setNames))
+  cnd <- rlang::catch_cnd(
+    tibblify(list(list(x = 1)), spec),
+    "tibblify-error-parse-transform"
+  )
+  expect_identical(cnd$parent$call, quote(stats::setNames()))
+})
+
+
+test_that("specs lacking transform names fall back to a lookup (#152)", {
+  # Specs saved before names were recorded lack these fields.
+  my_transform <- function(x) stop("boom")
+  x <- list(list(x = 1))
+
+  spec <- tspec_df(tib_chr("x", .transform = my_transform))
+  spec$fields$x$transform_name <- NULL
+  cnd <- rlang::catch_cnd(tibblify(x, spec), "tibblify-error-parse-transform")
+  expect_identical(cnd$parent$call, quote(my_transform()))
+
+  spec <- tspec_df(tib_chr_vec("x", .elt_transform = my_transform))
+  spec$fields$x$elt_transform_name <- NULL
+  cnd <- rlang::catch_cnd(tibblify(x, spec), "tibblify-error-parse-transform")
+  expect_identical(cnd$parent$call, quote(my_transform()))
+
+  # No name is recorded or findable for these, so the argument names are used.
+  fns <- list(f = function(x) stop("other"))
+  spec <- tspec_df(tib_chr("x", .transform = fns$f))
+  expect_false("transform_name" %in% names(spec$fields$x))
+  cnd <- rlang::catch_cnd(tibblify(x, spec), "tibblify-error-parse-transform")
+  expect_identical(cnd$parent$call, quote(.transform()))
+
+  spec <- tspec_df(tib_chr_vec("x", .elt_transform = fns$f))
+  expect_false("elt_transform_name" %in% names(spec$fields$x))
+  cnd <- rlang::catch_cnd(tibblify(x, spec), "tibblify-error-parse-transform")
+  expect_identical(cnd$parent$call, quote(.elt_transform()))
+})
+
+test_that("a recorded transform name takes precedence over a lookup (#152)", {
+  my_transform <- function(x) stop("boom")
+  spec <- tspec_df(tib_chr("x", .transform = my_transform))
+  spec$fields$x$transform_name <- "recorded_name"
+  cnd <- rlang::catch_cnd(
+    tibblify(list(list(x = 1)), spec),
+    "tibblify-error-parse-transform"
+  )
+  expect_identical(cnd$parent$call, quote(recorded_name()))
+})

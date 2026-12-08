@@ -461,6 +461,7 @@ struct collector* new_scalar_collector(bool required,
                                        r_obj* ptype_inner,
                                        r_obj* default_value,
                                        r_obj* transform,
+                                       r_obj* transform_name,
                                        r_obj* na) {
   r_obj* shelter = KEEP(r_alloc_list(2));
 
@@ -518,6 +519,7 @@ struct collector* new_scalar_collector(bool required,
 
   p_coll->ptype = ptype;
   p_coll->transform = transform;
+  p_coll->transform_name = transform_name;
 
   FREE(1);
   return p_coll;
@@ -529,11 +531,13 @@ struct collector* new_vector_collector(bool required,
                                        r_obj* ptype_inner,
                                        r_obj* default_value,
                                        r_obj* transform,
+                                       r_obj* transform_name,
                                        r_obj* input_form,
                                        r_obj* names_to,
                                        r_obj* values_to,
                                        r_obj* na,
                                        r_obj* elt_transform,
+                                       r_obj* elt_transform_name,
                                        r_obj* col_names,
                                        r_obj* list_of_ptype) {
   r_obj* shelter = KEEP(r_alloc_list(3));
@@ -556,6 +560,7 @@ struct collector* new_vector_collector(bool required,
 
   p_coll->ptype = ptype;
   p_coll->transform = transform;
+  p_coll->transform_name = transform_name;
 
   r_obj* vec_coll_raw = r_alloc_raw(sizeof(struct vector_collector));
   r_list_poke(shelter, 2, vec_coll_raw);
@@ -565,6 +570,7 @@ struct collector* new_vector_collector(bool required,
   p_vec_coll->default_value = default_value;
   p_vec_coll->na = na;
   p_vec_coll->elt_transform = elt_transform;
+  p_vec_coll->elt_transform_name = elt_transform_name;
   p_vec_coll->input_form = r_to_vector_form(input_form);
   p_vec_coll->col_names = col_names;
   p_vec_coll->list_of_ptype = list_of_ptype;
@@ -586,7 +592,9 @@ struct collector* new_vector_collector(bool required,
 struct collector* new_variant_collector(bool required,
                                         r_obj* default_value,
                                         r_obj* transform,
-                                        r_obj* elt_transform) {
+                                        r_obj* transform_name,
+                                        r_obj* elt_transform,
+                                        r_obj* elt_transform_name) {
   r_obj* shelter = KEEP(r_alloc_list(3));
 
   r_obj* coll_raw = r_alloc_raw(sizeof(struct collector));
@@ -606,11 +614,13 @@ struct collector* new_variant_collector(bool required,
   assign_f_absent(p_coll, required);
 
   p_coll->transform = transform;
+  p_coll->transform_name = transform_name;
 
   r_obj* variant_coll_raw = KEEP(r_alloc_raw(sizeof(struct variant_collector)));
   r_list_poke(p_coll->shelter, 2, variant_coll_raw);
   struct variant_collector* p_variant_coll = r_raw_begin(variant_coll_raw);
   p_variant_coll->elt_transform = elt_transform;
+  p_variant_coll->elt_transform_name = elt_transform_name;
   p_variant_coll->default_value = default_value;
 
   p_coll->details.variant_coll = *p_variant_coll;

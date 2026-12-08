@@ -52,6 +52,8 @@ extern SEXP strings_object;
 extern SEXP chr_cast_value_arg;
 
 extern SEXP syms_transform;
+extern SEXP syms_transform_name;
+extern SEXP syms_arg;
 extern SEXP syms_value;
 extern SEXP syms_x;
 extern SEXP syms_ptype;

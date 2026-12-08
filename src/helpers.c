@@ -7,6 +7,8 @@ SEXP tibblify_ns_env = NULL;
 SEXP classes_list_of = NULL;
 
 SEXP syms_transform = NULL;
+SEXP syms_transform_name = NULL;
+SEXP syms_arg = NULL;
 SEXP syms_value = NULL;
 SEXP syms_x = NULL;
 SEXP syms_ptype = NULL;
@@ -32,15 +34,37 @@ r_obj* r_list_get_by_name(r_obj* x, const char* nm) {
   stop_internal_c(msg);
 }
 
-r_obj* apply_transform(r_obj* value, r_obj* fn) {
-  r_obj* call = KEEP(r_call2(syms_transform, syms_value));
+r_obj* r_list_get_by_name_or_null(r_obj* x, const char* nm) {
+  r_obj* names = r_names(x);
+  if (names == r_null) {
+    return r_null;
+  }
+  const r_ssize n = r_length(names);
 
-  r_obj* mask = KEEP(r_alloc_environment(2, R_GlobalEnv));
+  for (r_ssize i = 0; i < n; ++i) {
+    if (strcmp(r_chr_get_c_string(names, i), nm) == 0) {
+      return r_list_get(x, i);
+    }
+  }
+  return r_null;
+}
+
+r_obj* apply_transform(r_obj* value, r_obj* fn, r_obj* fn_name, const char* arg) {
+  // The R helper catches errors from `fn` and re-throws them with a class.
+  r_obj* call = KEEP(r_call5(r_sym(".apply_transform"),
+                             syms_value,
+                             syms_transform,
+                             syms_arg,
+                             syms_transform_name));
+
+  r_obj* mask = KEEP(r_alloc_environment(4, tibblify_ns_env));
   r_env_bind(mask, syms_transform, fn);
   r_env_bind(mask, syms_value, value);
+  r_env_bind(mask, syms_arg, KEEP(r_chr(arg)));
+  r_env_bind(mask, syms_transform_name, fn_name);
   r_obj* out = KEEP(r_eval(call, mask));
 
-  FREE(3);
+  FREE(4);
   return out;
 }
 
@@ -155,6 +179,8 @@ void tibblify_init_helpers(SEXP ns) {
   r_chr_poke(classes_list_of, 2, strings_list);
 
   syms_transform = r_sym("transform");
+  syms_transform_name = r_sym("transform_name");
+  syms_arg = r_sym("arg");
   syms_value = r_sym("value");
   syms_x = r_sym("x");
   syms_ptype = r_sym("ptype");

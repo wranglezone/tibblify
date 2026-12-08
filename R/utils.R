@@ -28,7 +28,7 @@
       call = call
     )
   }
-  arg <- tryCatch(force(x), error = function(e) "x")
+  arg <- rlang::try_fetch(force(x), error = function(e) "x")
   .stop_arg_missing(arg, call = call)
 }
 

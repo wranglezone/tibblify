@@ -12,6 +12,7 @@
   .fill = vctrs::vec_init(.ptype_inner),
   .ptype_inner = .ptype,
   .transform = NULL,
+  .transform_name = NULL,
   .class = NULL,
   .call = caller_env()
 )

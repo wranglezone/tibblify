@@ -1,6 +1,6 @@
 # tibblify (development version)
 
-* All errors thrown from R and C code now have classes, such as `tibblify-error-tspec-missing_field`, which all inherit from `tibblify-error` (#262, #388).
+* All errors thrown from R and C code now have classes, such as `tibblify-error-tspec-missing_field`, which all inherit from `tibblify-error` (#262, #388). Errors thrown by `.transform` and `.elt_transform` functions are now classed (`tibblify-error-parse-transform`) and report the path to the failing field (#152).
 * `tibblify()` now always processes data frames (including nested ones, such as those created by `jsonlite::fromJSON()`) as column-major, regardless of `.input_form`, and always respects `.required` and `.fill` for fields that are missing from the input. Previously, data frames in a row-major spec ignored `.required` and `.fill`, and `.input_form = "colmajor"` required every field even if some were marked as optional (#182, #383).
 * `tspec_df()`, `tspec_row()`, `tspec_object()`, `tspec_recursive()`, `tspec_combine()`, `tib_row()`, `tib_df()`, and `tib_recursive()` now error when more than one field uses the same `.key`, and gain a `.duplicate_keys` argument to warn instead or skip the check (#139).
 * `tspec_*()` now always accept empty lists (`list()`) for vector fields, so the `.vector_allows_empty_list` argument is deprecated and no longer needed. Required fields treat `list()` as an empty vector, and optional fields use `.fill` (#363).

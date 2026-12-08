@@ -83,13 +83,18 @@ struct collector* parse_spec_elt(r_obj* spec_elt,
 
   r_obj* default_value = r_list_get_by_name(spec_elt, "fill");
   r_obj* transform = r_list_get_by_name(spec_elt, "transform");
+  // Names are optional: specs saved before they existed lack them.
+  r_obj* transform_name = r_list_get_by_name_or_null(spec_elt, "transform_name");
 
   if (type == r_string_types.variant) {
     r_obj* elt_transform = r_list_get_by_name(spec_elt, "elt_transform");
+    r_obj* elt_transform_name = r_list_get_by_name_or_null(spec_elt, "elt_transform_name");
     return new_variant_collector(required,
                                  default_value,
                                  transform,
-                                 elt_transform);
+                                 transform_name,
+                                 elt_transform,
+                                 elt_transform_name);
   }
 
   r_obj* ptype = r_list_get_by_name(spec_elt, "ptype");
@@ -101,6 +106,7 @@ struct collector* parse_spec_elt(r_obj* spec_elt,
                                 ptype_inner,
                                 default_value,
                                 transform,
+                                transform_name,
                                 na);
   } else if (type == r_string_types.vector) {
     r_obj* input_form = r_chr_get(r_list_get_by_name(spec_elt, "input_form"), 0);
@@ -110,11 +116,13 @@ struct collector* parse_spec_elt(r_obj* spec_elt,
                                 ptype_inner,
                                 default_value,
                                 transform,
+                                transform_name,
                                 input_form,
                                 r_list_get_by_name(spec_elt, "names_to"),
                                 r_list_get_by_name(spec_elt, "values_to"),
                                 r_list_get_by_name(spec_elt, "na"),
                                 r_list_get_by_name(spec_elt, "elt_transform"),
+                                r_list_get_by_name_or_null(spec_elt, "elt_transform_name"),
                                 r_list_get_by_name(spec_elt, "col_names"),
                                 r_list_get_by_name(spec_elt, "list_of_ptype"));
   } else {

@@ -19,7 +19,9 @@ tib_variant <- function(
   .key <- .deprecate_arg(.key, key)
   .required <- .deprecate_arg(.required, required)
   .fill <- .deprecate_arg(.fill, fill)
+  .transform_name <- .arg_fn_name({{ .transform }}, {{ transform }})
   .transform <- .deprecate_arg(.transform, transform)
+  .elt_transform_name <- .arg_fn_name({{ .elt_transform }}, {{ elt_transform }})
   .elt_transform <- .deprecate_arg(.elt_transform, elt_transform)
   .tib_collector(
     .key = .key,
@@ -27,7 +29,9 @@ tib_variant <- function(
     .required = .required,
     .fill = .fill,
     .transform = .transform,
-    .elt_transform = .elt_transform
+    .transform_name = .transform_name,
+    .elt_transform = .elt_transform,
+    .elt_transform_name = .elt_transform_name
   )
 }
 
