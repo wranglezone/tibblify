@@ -99,10 +99,11 @@ test_that("format for tib_vector works", {
   })
 })
 
-test_that("format for tib_chr_date works (#47)", {
+test_that("format for tib_chr_date works (#47, #394)", {
   expect_snapshot({
     tib_chr_date("a")
     tib_chr_date("a", .required = FALSE, .fill = "2022-01-01", .format = "%Y")
+    tib_chr_date("a", .format = c("%Y", "%Y-%m"))
   })
 
   expect_snapshot({

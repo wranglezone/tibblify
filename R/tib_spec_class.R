@@ -172,7 +172,12 @@ tib_chr_date <- function(
   ...,
   .required = TRUE,
   .fill = NULL,
-  .format = "%Y-%m-%d",
+  .format = c(
+    "%Y-%m-%d",
+    "%Y/%m/%d",
+    "%Y-%m-%d %H:%M:%S",
+    "%Y/%m/%d %H:%M:%S"
+  ),
   key = deprecated(),
   required = deprecated(),
   fill = deprecated(),
@@ -190,7 +195,7 @@ tib_chr_date <- function(
     .fill = .fill,
     .ptype_inner = character(),
     .format = .format,
-    .transform = ~ as.Date(.x, format = .format),
+    .transform = ~ stbl::to_date(.x, accepted_datetime_formats = .format),
     .class = "tib_scalar_chr_date"
   )
 }
@@ -462,7 +467,12 @@ tib_chr_date_vec <- function(
   .input_form = c("vector", "scalar_list", "object"),
   .values_to = NULL,
   .names_to = NULL,
-  .format = "%Y-%m-%d",
+  .format = c(
+    "%Y-%m-%d",
+    "%Y/%m/%d",
+    "%Y-%m-%d %H:%M:%S",
+    "%Y/%m/%d %H:%M:%S"
+  ),
   key = deprecated(),
   required = deprecated(),
   fill = deprecated(),
@@ -485,7 +495,7 @@ tib_chr_date_vec <- function(
     .fill = .fill,
     .ptype_inner = character(),
     .format = .format,
-    .transform = ~ as.Date(.x, format = .format),
+    .elt_transform = ~ stbl::to_date(.x, accepted_datetime_formats = .format),
     .input_form = .input_form,
     .values_to = .values_to,
     .names_to = .names_to,

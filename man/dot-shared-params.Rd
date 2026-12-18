@@ -66,8 +66,10 @@ of the field (the value \emph{before} any transformation), not the \code{.ptype}
 \item{force_names}{(\code{logical(1)}) Should names be printed even if they can be
 deduced from the spec?}
 
-\item{.format}{(\code{character(1)} or \code{NULL}) Passed to the \code{format} argument of
-\code{\link[=as.Date]{as.Date()}}.}
+\item{.format}{(\code{character}) Date formats accepted when converting a
+character value to a date. Passed to the \code{accepted_datetime_formats}
+argument of \code{\link[stbl:to_date]{stbl::to_date()}}. Values that match none of the formats cause
+an error.}
 
 \item{fully_qualify}{(\code{logical(1)}) Should \verb{tib_*()} and \verb{tspec_*()} calls be
 prefixed with \verb{tibblify::}?}

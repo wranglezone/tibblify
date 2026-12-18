@@ -63,7 +63,10 @@
 #' tib_scalar(
 #'   "date",
 #'   Sys.Date(),
-#'   .transform = function(x) as.Date(x, format = "%Y-%m-%d")
+#'   .ptype_inner = character(),
+#'   .transform = function(x) {
+#'     stbl::to_date(x, accepted_datetime_formats = "%Y-%m-%d")
+#'   }
 #' )
 #'
 #' tib_df(

@@ -45,8 +45,10 @@
 #'   of the field (the value *before* any transformation), not the `.ptype`.
 #' @param force_names (`logical(1)`) Should names be printed even if they can be
 #'   deduced from the spec?
-#' @param .format (`character(1)` or `NULL`) Passed to the `format` argument of
-#'   [as.Date()].
+#' @param .format (`character`) Date formats accepted when converting a
+#'   character value to a date. Passed to the `accepted_datetime_formats`
+#'   argument of [stbl::to_date()]. Values that match none of the formats cause
+#'   an error.
 #' @param fully_qualify (`logical(1)`) Should `tib_*()` and `tspec_*()` calls be
 #'   prefixed with `tibblify::`?
 #' @param header_objects (`list`) A named list of header objects from an OpenAPI
