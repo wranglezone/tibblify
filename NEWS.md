@@ -1,5 +1,7 @@
 # tibblify (development version)
 
+* `tib_chr_date()` and `tib_chr_date_vec()` now parse dates with `stbl::to_date()`, and the default `.format` accepts `"%Y-%m-%d"`, `"%Y/%m/%d"`, `"%Y-%m-%d %H:%M:%S"`, and `"%Y/%m/%d %H:%M:%S"`. `.format` can now be a character vector, and strings that cannot be parsed with any accepted format now error instead of silently becoming `NA` (#394).
+* `tib_chr_date_vec()` now properly applies `.format` to each element *before* casting, so formats other than `"%Y-%m-%d"` now work for vector fields (#394).
 * All errors thrown from R and C code now have classes, such as `tibblify-error-tspec-missing_field`, which all inherit from `tibblify-error` (#262, #388). Errors thrown by `.transform` and `.elt_transform` functions are now classed (`tibblify-error-parse-transform`) and report the path to the failing field (#152).
 * `tibblify()` now always processes data frames (including nested ones, such as those created by `jsonlite::fromJSON()`) as column-major, regardless of `.input_form`, and always respects `.required` and `.fill` for fields that are missing from the input. Previously, data frames in a row-major spec ignored `.required` and `.fill`, and `.input_form = "colmajor"` required every field even if some were marked as optional (#182, #383).
 * `tspec_df()`, `tspec_row()`, `tspec_object()`, `tspec_recursive()`, `tspec_combine()`, `tib_row()`, `tib_df()`, and `tib_recursive()` now error when more than one field uses the same `.key`, and gain a `.duplicate_keys` argument to warn instead or skip the check (#139).

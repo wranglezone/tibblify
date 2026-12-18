@@ -147,7 +147,8 @@ tib_chr_date(
   ...,
   .required = TRUE,
   .fill = NULL,
-  .format = "\%Y-\%m-\%d",
+  .format = c("\%Y-\%m-\%d", "\%Y/\%m/\%d", "\%Y-\%m-\%d \%H:\%M:\%S",
+    "\%Y/\%m/\%d \%H:\%M:\%S"),
   key = deprecated(),
   required = deprecated(),
   fill = deprecated(),
@@ -272,7 +273,8 @@ tib_chr_date_vec(
   .input_form = c("vector", "scalar_list", "object"),
   .values_to = NULL,
   .names_to = NULL,
-  .format = "\%Y-\%m-\%d",
+  .format = c("\%Y-\%m-\%d", "\%Y/\%m/\%d", "\%Y-\%m-\%d \%H:\%M:\%S",
+    "\%Y/\%m/\%d \%H:\%M:\%S"),
   key = deprecated(),
   required = deprecated(),
   fill = deprecated(),
@@ -364,8 +366,10 @@ of the object. Can be one of:
 specified column in the field's tibble.
 }}
 
-\item{.format, format}{(\code{character(1)} or \code{NULL}) Passed to the \code{format} argument of
-\code{\link[=as.Date]{as.Date()}}.}
+\item{.format, format}{(\code{character}) Date formats accepted when converting a
+character value to a date. Passed to the \code{accepted_datetime_formats}
+argument of \code{\link[stbl:to_date]{stbl::to_date()}}. Values that match none of the formats cause
+an error.}
 
 \item{.children}{(\code{character(1)}) The name of the field that contains the
 children.}
@@ -442,7 +446,10 @@ tib_int("int", .required = FALSE, .fill = 0)
 tib_scalar(
   "date",
   Sys.Date(),
-  .transform = function(x) as.Date(x, format = "\%Y-\%m-\%d")
+  .ptype_inner = character(),
+  .transform = function(x) {
+    stbl::to_date(x, accepted_datetime_formats = "\%Y-\%m-\%d")
+  }
 )
 
 tib_df(

@@ -200,7 +200,7 @@
     Output
       tib_date_vec("date")
 
-# format for tib_chr_date works (#47)
+# format for tib_chr_date works (#47, #394)
 
     Code
       tib_chr_date("a")
@@ -215,6 +215,10 @@
         .fill = "2022-01-01",
         .format = "%Y",
       )
+    Code
+      tib_chr_date("a", .format = c("%Y", "%Y-%m"))
+    Output
+      tib_chr_date("a", .format = c("%Y", "%Y-%m"))
 
 ---
 

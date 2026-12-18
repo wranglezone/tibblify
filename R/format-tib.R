@@ -136,7 +136,9 @@ format.tib_scalar_chr_date <- function(
     x = x,
     .fill = if (identical(x$fill, NA_character_)) zap(),
     .ptype_inner = zap(),
-    .format = if (x$format != "%Y-%m-%d") .double_quote(x$format),
+    .format = if (!identical(x$format, .default_chr_date_format())) {
+      deparse1(x$format)
+    },
     .transform = zap(),
     multi_line = multi_line,
     nchar_indent = nchar_indent,
@@ -520,4 +522,9 @@ format.tib_recursive <- function(
 #' @export
 .format_fill.Date <- function(x) {
   paste0("as.Date(", .double_quote(format(x, format = "%Y-%m-%d")), ")")
+}
+
+# The default `.format` of `tib_chr_date()`, so printing can omit it.
+.default_chr_date_format <- function() {
+  eval(formals(tib_chr_date)$.format)
 }
