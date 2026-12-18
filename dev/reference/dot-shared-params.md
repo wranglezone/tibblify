@@ -107,8 +107,10 @@ to make them easier to import and to find.
 
 - .format:
 
-  (`character(1)` or `NULL`) Passed to the `format` argument of
-  [`as.Date()`](https://rdrr.io/r/base/as.Date.html).
+  (`character`) Date formats accepted when converting a character value
+  to a date. Passed to the `accepted_datetime_formats` argument of
+  [`stbl::to_date()`](https://stbl.wrangle.zone/reference/to_date.html).
+  Values that match none of the formats cause an error.
 
 - fully_qualify:
 

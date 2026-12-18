@@ -2,6 +2,20 @@
 
 ## tibblify (development version)
 
+- [`tib_chr_date()`](https://tibblify.wrangle.zone/dev/reference/tib_spec.md)
+  and
+  [`tib_chr_date_vec()`](https://tibblify.wrangle.zone/dev/reference/tib_spec.md)
+  now parse dates with
+  [`stbl::to_date()`](https://stbl.wrangle.zone/reference/to_date.html),
+  and the default `.format` accepts `"%Y-%m-%d"`, `"%Y/%m/%d"`,
+  `"%Y-%m-%d %H:%M:%S"`, and `"%Y/%m/%d %H:%M:%S"`. `.format` can now be
+  a character vector, and strings that cannot be parsed with any
+  accepted format now error instead of silently becoming `NA`
+  ([\#394](https://github.com/wranglezone/tibblify/issues/394)).
+- [`tib_chr_date_vec()`](https://tibblify.wrangle.zone/dev/reference/tib_spec.md)
+  now properly applies `.format` to each element *before* casting, so
+  formats other than `"%Y-%m-%d"` now work for vector fields
+  ([\#394](https://github.com/wranglezone/tibblify/issues/394)).
 - All errors thrown from R and C code now have classes, such as
   `tibblify-error-tspec-missing_field`, which all inherit from
   `tibblify-error`

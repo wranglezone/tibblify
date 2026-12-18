@@ -129,7 +129,8 @@ tib_chr_date(
   ...,
   .required = TRUE,
   .fill = NULL,
-  .format = "%Y-%m-%d",
+  .format = c("%Y-%m-%d", "%Y/%m/%d", "%Y-%m-%d %H:%M:%S",
+    "%Y/%m/%d %H:%M:%S"),
   key = deprecated(),
   required = deprecated(),
   fill = deprecated(),
@@ -254,7 +255,8 @@ tib_chr_date_vec(
   .input_form = c("vector", "scalar_list", "object"),
   .values_to = NULL,
   .names_to = NULL,
-  .format = "%Y-%m-%d",
+  .format = c("%Y-%m-%d", "%Y/%m/%d", "%Y-%m-%d %H:%M:%S",
+    "%Y/%m/%d %H:%M:%S"),
   key = deprecated(),
   required = deprecated(),
   fill = deprecated(),
@@ -372,8 +374,10 @@ tib_df(
 
 - .format, format:
 
-  (`character(1)` or `NULL`) Passed to the `format` argument of
-  [`as.Date()`](https://rdrr.io/r/base/as.Date.html).
+  (`character`) Date formats accepted when converting a character value
+  to a date. Passed to the `accepted_datetime_formats` argument of
+  [`stbl::to_date()`](https://stbl.wrangle.zone/reference/to_date.html).
+  Values that match none of the formats cause an error.
 
 - .children:
 
@@ -485,10 +489,19 @@ tib_int("int", .required = FALSE, .fill = 0)
 tib_scalar(
   "date",
   Sys.Date(),
-  .transform = function(x) as.Date(x, format = "%Y-%m-%d")
+  .ptype_inner = character(),
+  .transform = function(x) {
+    stbl::to_date(x, accepted_datetime_formats = "%Y-%m-%d")
+  }
 )
-#> tib_date("date", .transform = function (x) 
-#> as.Date(x, format = "%Y-%m-%d"))
+#> tib_date(
+#>   "date",
+#>   .ptype_inner = character(0),
+#>   .transform = function (x) 
+#>   {
+#>       stbl::to_date(x, accepted_datetime_formats = "%Y-%m-%d")
+#>   },
+#> )
 
 tib_df(
   "data",
